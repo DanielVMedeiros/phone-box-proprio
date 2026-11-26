@@ -210,6 +210,36 @@ public sealed class WallpaperConfig
     public int Blur { get; set; }
 }
 
+/// <summary>The colours of the "custom" theme (Settings › Display). Each colour is "#rrggbb".</summary>
+public sealed class CustomThemeConfig
+{
+    public string Bg { get; set; } = "#06080b";
+    /// <summary>The widgets' surface; drawn at <see cref="CardOpacity"/> so the background and wallpaper show through.</summary>
+    public string Card { get; set; } = "#ffffff";
+    /// <summary>Opacity of the widgets' surface in percent (0–100).</summary>
+    public int CardOpacity { get; set; } = 5;
+    public string Text { get; set; } = "#eef2f6";
+    /// <summary>Labels and secondary text.</summary>
+    public string Muted { get; set; } = "#8a94a3";
+    /// <summary>Widget borders and dividers.</summary>
+    public string Line { get; set; } = "#20242a";
+
+    /// <summary>A colour that is not "#rrggbb" goes back to its default, so the panel never gets a broken value.</summary>
+    public void Normalize()
+    {
+        var d = new CustomThemeConfig();
+        Bg = Hex(Bg, d.Bg);
+        Card = Hex(Card, d.Card);
+        Text = Hex(Text, d.Text);
+        Muted = Hex(Muted, d.Muted);
+        Line = Hex(Line, d.Line);
+        CardOpacity = Math.Clamp(CardOpacity, 0, 100);
+    }
+
+    static string Hex(string? v, string fallback) =>
+        v is { Length: 7 } && v[0] == '#' && v.Skip(1).All(Uri.IsHexDigit) ? v.ToLowerInvariant() : fallback;
+}
+
 public sealed class DisplayConfig
 {
     public AppearanceConfig? Appearance { get; set; }
@@ -268,8 +298,10 @@ public sealed class DisplayConfig
     /// page holds more widgets. Off by default: turning it on changes how an arranged tablet looks.
     /// </summary>
     public bool TabletRows { get; set; }
-    /// <summary>default, amoled, midnight, warm or graphite.</summary>
+    /// <summary>default, amoled, midnight, warm, graphite or custom (the colours of <see cref="CustomTheme"/>).</summary>
     public string Theme { get; set; } = "default";
+    /// <summary>The colours the "custom" theme uses; kept when another theme is picked, so switching back restores them.</summary>
+    public CustomThemeConfig? CustomTheme { get; set; }
     /// <summary>Accent colour (background glow, page dots), e.g. "#2dd4bf".</summary>
     public string Accent { get; set; } = "#2dd4bf";
     /// <summary>Tint the background with the album art's colour while music plays.</summary>
@@ -337,8 +369,11 @@ public sealed class LanConfig
 
 public sealed class UpdateConfig
 {
-    /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
-    public bool Auto { get; set; } = true;
+    /// <summary>
+    /// Install new GitHub releases automatically (phone app over USB, agent in place). Always off in this fork
+    /// (docs/FORK.md): the releases are the original project's, and installing one would replace this fork's changes.
+    /// </summary>
+    public bool Auto { get; set; }
     public string Repo { get; set; } = "ersinkoc/phonebox";
 }
 
@@ -890,6 +925,7 @@ public sealed partial class ConfigStore(string path)
         c.WorkBuddy.TimeoutSec = Math.Clamp(c.WorkBuddy.TimeoutSec, 10, 3600);
         c.Display ??= new();
         c.Display.Appearance?.Normalize();
+        c.Display.CustomTheme?.Normalize();
         c.Display.Hour12 = Hour12JsonConverter.Normalize(c.Display.Hour12);
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";
@@ -933,6 +969,8 @@ public sealed partial class ConfigStore(string path)
         c.OpenCode.TimeoutSec = Math.Clamp(c.OpenCode.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
         if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        // this fork never installs a release by itself, even with "auto": true left in an older settings file
+        c.Updates.Auto = false;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();

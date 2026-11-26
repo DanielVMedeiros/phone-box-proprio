@@ -63,6 +63,7 @@ test('the breathe widget greets in the panel language before the first tap', asy
 // A copied English label can pass a key-coverage check, so check the translations and their placeholders too.
 test('every translated key is really translated, and the rest fall back to English', async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const result = await page.evaluate(() => {
     const I18n = window.PhoneBoxI18n;
     const S = I18n.STRINGS;
@@ -102,6 +103,7 @@ test('every translated key is really translated, and the rest fall back to Engli
 for (const lang of ['vi', 'pt-BR']) {
 test(`the ${lang} dictionary is complete`, async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const gaps = await page.evaluate((lang) => {
     const S = window.PhoneBoxI18n.STRINGS;
     return Object.keys(S.en).filter((k) => !(k in S[lang]));
@@ -112,6 +114,7 @@ test(`the ${lang} dictionary is complete`, async ({ page }) => {
 
 test('the Greek dictionary and widget catalog are complete', async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const out = await page.evaluate(async () => {
     const I18n = window.PhoneBoxI18n;
     const S = I18n.STRINGS;
@@ -134,6 +137,7 @@ test('the Greek dictionary and widget catalog are complete', async ({ page }) =>
 
 test('the widget catalog translates by its English text', async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const out = await page.evaluate(() => {
     const I18n = window.PhoneBoxI18n;
     I18n.setLang('vi');
@@ -155,6 +159,7 @@ test('the widget catalog translates by its English text', async ({ page }) => {
 
 test('the widget catalog translates by its English text (pt-BR)', async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const out = await page.evaluate(() => {
     const I18n = window.PhoneBoxI18n;
     I18n.setLang('pt-BR');
@@ -173,39 +178,34 @@ test('the widget catalog translates by its English text (pt-BR)', async ({ page 
 
 // A JavaScript object literal keeps the last of two equal keys without a warning, so a key defined twice in one
 // language silently replaces the first text (s.ha.hint once showed the token setup paragraph in the entity picker).
-test('i18n.js defines every key once per language', () => {
+test('every locale pack defines each key once per section', () => {
   const fs = require('fs');
   const path = require('path');
-  const lines = fs.readFileSync(path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'www', 'i18n.js'), 'utf8').split('\n');
-  // EXTRA is merged into STRINGS with Object.assign, so the two share one key space per language; CATALOG is its own.
-  const TABLE = /^ {2}const ([A-Z_]+) = \{\s*$/;
-  // A property name as source text: 'single', "double" or bare. name() turns it into the name JavaScript uses, so
-  // Time, 'Time' and "Time" (or vi and 'vi') count as the same key.
-  const NAME = String.raw`'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*`;
-  const BLOCK = new RegExp(String.raw`^ {4}(${NAME}):\s*\{\s*$`);
-  const KEY = new RegExp(String.raw`^ {6}(${NAME}):`);
-  const name = (token) => (/^['"]/.test(token) ? Function(`"use strict"; return (${token});`)() : token);
+  const www = path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'www');
+  const files = fs.readdirSync(www).filter((f) => /^locale-[\w-]+\.js$/.test(f));
+  const SECTION = /^ {4}"(strings|catalog|panel)": \{\s*$/;
+  const KEY = /^ {6}("(?:[^"\\]|\\.)*"):/;
   const dupes = [];
-  const spaces = new Map();
-  let table = null, block = null;
-  lines.forEach((line, i) => {
-    const tb = TABLE.exec(line);
-    if (tb) { table = tb[1] === 'EXTRA' ? 'STRINGS' : tb[1]; block = null; return; }
-    const b = BLOCK.exec(line);
-    if (b) { block = `${table} ${name(b[1])}`; if (!spaces.has(block)) spaces.set(block, new Map()); return; }
-    const k = block && KEY.exec(line);
-    if (!k) return;
-    const key = name(k[1]);
-    const seen = spaces.get(block);
-    if (seen.has(key)) dupes.push(`${block} ${k[1]} (lines ${seen.get(key)} and ${i + 1})`);
-    else seen.set(key, i + 1);
-  });
-  expect(spaces.size).toBeGreaterThanOrEqual(14); // the parser still finds the language blocks (13 languages + catalog)
+  let sections = 0;
+  for (const file of files) {
+    let seen = null;
+    fs.readFileSync(path.join(www, file), 'utf8').split('\n').forEach((line, i) => {
+      if (SECTION.test(line)) { seen = new Map(); sections++; return; }
+      const k = seen && KEY.exec(line);
+      if (!k) return;
+      const key = JSON.parse(k[1]);
+      if (seen.has(key)) dupes.push(`${file} ${k[1]} (lines ${seen.get(key)} and ${i + 1})`);
+      else seen.set(key, i + 1);
+    });
+  }
+  expect(files.length).toBe(23); // one pack per language
+  expect(sections).toBeGreaterThanOrEqual(files.length * 2); // the parser still finds the sections
   expect(dupes).toEqual([]);
 });
 
 test('translations preserve literal dollar tokens in session names', async ({ page }) => {
   await page.goto('/panel/i18n.js');
+  await page.addScriptTag({ url: '/panel/locale-en.js' });
   await page.addScriptTag({ url: '/panel/i18n.js' });
   const result = await page.evaluate(() => {
     const i = window.PhoneBoxI18n;
@@ -553,6 +553,8 @@ test('the shortcut delete button is localized in Arabic without changing its Eng
 for (const language of ['ar', 'de']) {
   test(`the calendar uses localized Monday-first weekday headings (${language})`, async ({ page }) => {
     await show(page, [{ id: 'calendar', type: 'calendar', x: 0, y: 0, w: 4, h: 4 }], { language });
+    // the language pack arrives on demand after the config: wait until the panel switched to it
+    await expect.poll(() => page.evaluate(() => window.PhoneBoxI18n.getLang())).toBe(language);
     const headings = await page.evaluate(() => {
       const formatter = new Intl.DateTimeFormat(window.PhoneBoxI18n.getLocale(), { weekday: 'narrow' });
       return Array.from({ length: 7 }, (_, i) => formatter.format(new Date(2024, 0, i + 1)));

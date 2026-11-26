@@ -70,11 +70,12 @@ def check_languages():
         check_placeholders(android, android_strings, r'%[0-9]+\$[sd]', code)
         check_placeholders(windows, tray_strings, r'\{[0-9]+\}', code)
 
+    # one pack per language; the pages load English with a script tag and i18n.js fetches only the active language
     packs = {p.name for p in www.glob('locale-*.js')}
-    assert packs
+    assert packs == {f'locale-{code}.js' for code in codes}, sorted(packs ^ {f'locale-{code}.js' for code in codes})
     for page in (www / 'index.html', agent / 'settings.html'):
         loaded = re.findall(r'<script src="(?:\.\./panel/)?(locale-[\w-]+\.js)">', page.read_text(encoding='utf-8'))
-        assert len(loaded) == len(set(loaded)) and set(loaded) == packs, page
+        assert loaded == ['locale-en.js'], (page, loaded)
 
     # Machine-translated packs once carried English left-overs and raw bytes (#358): "ясне" + "weather condition",
     # "冰<0xE9><0x9B><0xB9>", "синій" + "color", and empty values where English has text.
@@ -88,7 +89,8 @@ def check_languages():
         text = (www / name).read_text(encoding='utf-8')
         start = text.index('{', text.index('{', text.index('Object.assign')) + 1)
         parsed[name] = json.loads(text[start:text.rindex('}') + 1])
-        english.update(parsed[name].get('en', {}).get('strings', {}))  # some English strings live in a pack
+        english.update(parsed[name].get('en', {}).get('strings', {}))  # the English strings live in locale-en.js
+        assert set(parsed[name]) == {name[len('locale-'):-len('.js')]}, (name, 'holds another language')
     for name, languages in parsed.items():
         for code, pack in languages.items():
             for section_name, section in pack.items():

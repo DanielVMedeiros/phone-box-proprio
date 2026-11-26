@@ -132,6 +132,7 @@ test('the settings page shows no English left in Vietnamese, with every section 
 
 test('widget and template catalog entries are available in every interface language', async ({ page }) => {
   await page.goto('/panel/');
+  await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
   const out = await page.evaluate(async () => {
     const I18n = window.PhoneBoxI18n;
     const cat = await (await fetch('/widgets.json', { cache: 'no-store' })).json();

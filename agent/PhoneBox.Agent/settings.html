@@ -753,9 +753,20 @@ nav a.on::before { color: var(--accent); }
           <div class="field" style="margin:0"><label data-i18n="lang.label">Language</label>
             <select data-bind="display.language" id="displayLangSel"></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.theme">Theme</label>
-            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option></select></div>
+            <select data-bind="display.theme"><option value="default" data-i18n="s.display.theme.default">Default</option><option value="amoled" data-i18n="s.display.theme.amoled">AMOLED black</option><option value="midnight" data-i18n="s.display.theme.midnight">Midnight blue</option><option value="warm" data-i18n="s.display.theme.warm">Warm</option><option value="graphite" data-i18n="s.display.theme.graphite">Graphite</option><option value="custom" data-i18n="s.display.theme.custom">Custom</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.accent">Accent colour</label><input type="color" data-bind="display.accent" style="width:56px;height:36px;padding:2px"></div>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="display.artTint"> <span data-i18n="s.display.artTint">Tint the background with the album art</span></label>
+        </div>
+        <div id="customThemeRow" hidden style="margin-bottom:12px">
+          <div class="row" style="gap:16px;align-items:flex-end;flex-wrap:wrap">
+            <div class="field" style="margin:0"><label data-i18n="s.display.custom.bg">Background</label><input type="color" data-bind="display.customTheme.bg" style="width:56px;height:36px;padding:2px"></div>
+            <div class="field" style="margin:0"><label data-i18n="s.display.custom.card">Widgets</label><input type="color" data-bind="display.customTheme.card" style="width:56px;height:36px;padding:2px"></div>
+            <div class="field" style="margin:0;width:150px"><label data-i18n="s.display.custom.cardOpacity">Widget opacity (%)</label><input type="number" min="0" max="100" data-bind="display.customTheme.cardOpacity" data-type="int"></div>
+            <div class="field" style="margin:0"><label data-i18n="s.display.custom.text">Text</label><input type="color" data-bind="display.customTheme.text" style="width:56px;height:36px;padding:2px"></div>
+            <div class="field" style="margin:0"><label data-i18n="s.display.custom.muted">Secondary text</label><input type="color" data-bind="display.customTheme.muted" style="width:56px;height:36px;padding:2px"></div>
+            <div class="field" style="margin:0"><label data-i18n="s.display.custom.line">Borders</label><input type="color" data-bind="display.customTheme.line" style="width:56px;height:36px;padding:2px"></div>
+          </div>
+          <span class="hint" data-i18n="s.display.custom.hint">Your own colours for the panel. At low widget opacity the background and the wallpaper show through the widgets.</span>
         </div>
         <div class="field" style="max-width:640px"><label data-i18n="s.display.wallpaper">Wallpaper</label>
           <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
@@ -993,7 +1004,7 @@ nav a.on::before { color: var(--accent); }
       </div>
       <div class="card">
         <h3 data-i18n="s.updates.title">Updates</h3>
-        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="updates.auto"><span></span></label> <span data-i18n="s.updates.auto">Install new releases automatically</span></div>
+        <p class="hint" id="updForkOff" style="margin:0 0 8px" data-i18n="s.updates.forkOff">Automatic updates are off in this version: the releases on GitHub belong to the original project, and installing one would replace your changes. Check now still shows whether the original has a new release.</p>
         <p class="hint" style="margin:0 0 12px"><span data-i18n="s.upd.checksBefore">Checks</span> <span id="updRepo"></span> <span data-i18n="s.upd.checksAfter">on GitHub every 6 hours. The phone app is installed over USB without a prompt on the phone; the agent replaces its own files and restarts.</span></p>
         <dl id="updInfo"></dl>
         <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
@@ -1048,18 +1059,8 @@ nav a.on::before { color: var(--accent); }
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden><div class="modal-box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="modalClose" data-i18n="s.cancel">Cancel</button></div></div></div>
 
-<script src="../panel/locale-existing.js"></script>
-<script src="../panel/locale-tr.js"></script>
-<script src="../panel/locale-ja.js"></script>
-<script src="../panel/locale-ko.js"></script>
-<script src="../panel/locale-id.js"></script>
-<script src="../panel/locale-th.js"></script>
-<script src="../panel/locale-uk.js"></script>
-<script src="../panel/locale-hi.js"></script>
-<script src="../panel/locale-cs.js"></script>
-<script src="../panel/locale-ar.js"></script>
-<script src="../panel/locale-zh-Hant.js"></script>
-<script src="../panel/locale-zz-night.js"></script>
+<!-- English is the fallback for every missing key; i18n.js loads only the active language -->
+<script src="../panel/locale-en.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -3898,32 +3899,45 @@ function applyLanguageUi(langPref) {
   fitLeads(); // translated intros can be shorter or longer than the old text
 }
 
+/** Every section holds localized strings: rebuild them all, not only the pages editor. */
+function renderLocalizedSections() {
+  renderAppearanceSettings();
+  renderControlSettings();
+  renderPages();
+  renderDeck();
+  renderRules();
+  renderCalendars();
+  renderFeeds();
+  renderCameras();
+  renderConsole();
+  renderCharge();
+}
+
+let languageBound = false;
 function bindLanguage() {
   const I18n = window.PhoneBoxI18n;
   if (!I18n) return;
   const pref = cfg.display?.language || 'auto';
   applyLanguageUi(pref);
-  const onPick = (val) => {
+  languageBound = true;
+  const onPick = async (val) => {
     cfg.display ??= {};
     cfg.display.language = val || 'auto';
+    // fetch the pack before switching, so every section is rebuilt in the new language at once
+    await I18n.load(I18n.resolveLang(cfg.display.language));
+    if (cfg.display.language !== (val || 'auto')) return; // another pick came in meanwhile
     applyLanguageUi(cfg.display.language);
-    // every section holds localized strings: rebuild them all, not only the pages editor
-    renderAppearanceSettings();
-    renderControlSettings();
-    renderPages();
-    renderDeck();
-    renderRules();
-    renderCalendars();
-    renderFeeds();
-    renderCameras();
-    renderConsole();
-    renderCharge();
+    renderLocalizedSections();
     if (typeof queuePreview === 'function') queuePreview();
     changed();
   };
   if ($('langSel')) $('langSel').onchange = (e) => onPick(e.target.value);
   if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
 }
+
+// the colours the "custom" theme starts from: the default theme's, so picking it changes nothing until a colour does
+const CUSTOM_THEME_DEFAULTS = { bg: '#06080b', card: '#ffffff', cardOpacity: 5, text: '#eef2f6', muted: '#8a94a3', line: '#20242a' };
+function renderCustomTheme() { $('customThemeRow').hidden = cfg.display.theme !== 'custom'; }
 
 function bindForm() {
   renderAppearanceSettings();
@@ -3947,6 +3961,7 @@ function bindForm() {
       if (p === 'adbPath' && val === '') val = null;
       setPath(cfg, p, val);
       $('nbv').textContent = Math.round(cfg.night.brightness * 100) + '%';
+      if (p === 'display.theme') renderCustomTheme();
       if (p === 'charge.method') renderCharge();
       if (p === 'lan.enabled') renderLanStatus();
       if (p === 'bridge.notifications') renderBridge();
@@ -3955,6 +3970,7 @@ function bindForm() {
     };
   });
   bindCodexBar();
+  renderCustomTheme();
   renderClaudeDirs();
   renderBridge();
   renderPhotoSource();
@@ -4095,7 +4111,7 @@ async function loadInfo() {
 // The form reads every section it binds and renders, so a config without one — an older export, or a
 // hand-trimmed paste in Apply JSON — gets the same defaults a fresh load does before anything renders.
 function fillDefaults() {
-  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: true, repo: 'ersinkoc/phonebox' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
+  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.display.customTheme = { ...CUSTOM_THEME_DEFAULTS, ...cfg.display.customTheme }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: false, repo: 'ersinkoc/phonebox' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
   cfg.codexBar ??= { providers: ['claude', 'codex', 'antigravity', 'grok'], rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
@@ -4112,8 +4128,12 @@ async function load() {
   cfg = await res.json();
   fillDefaults();
   // the saved language must be active before the first render: the settings page is built in JavaScript, so a browser
-  // in English that has display.language = "vi" would otherwise render every editor in English and never rebuild them
-  if (window.PhoneBoxI18n) applyLanguageUi(cfg.display?.language || 'auto');
+  // in English that has display.language = "vi" would otherwise render every editor in English and never rebuild them.
+  // i18n.js loads only the language the page started in, so fetch the saved one first.
+  if (window.PhoneBoxI18n) {
+    await window.PhoneBoxI18n.load(window.PhoneBoxI18n.resolveLang(cfg.display?.language || 'auto'));
+    applyLanguageUi(cfg.display?.language || 'auto');
+  }
   else localizeCatalog();
   renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderCharge(); bindForm();
   // the editors fill in the sections and fields they own (feeds, cameras, an action's "enabled", ...), so the
@@ -4345,6 +4365,14 @@ function route() {
   fitLeads();
 }
 window.addEventListener('hashchange', route);
+// i18n.js fetches a language that was not loaded at start-up on demand and says when it is in: switch to it then
+// (the saved settings are unchanged, so nothing counts as unsaved)
+if (window.PhoneBoxI18n) {
+  window.addEventListener(window.PhoneBoxI18n.LOADED_EVENT, () => {
+    applyLanguageUi(window.PhoneBoxI18n.getPref());
+    if (languageBound) renderLocalizedSections();
+  });
+}
 route();
 applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
 fitLeads();

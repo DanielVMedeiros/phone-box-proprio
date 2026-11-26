@@ -2537,13 +2537,48 @@ function applyWallpaper(w = {}) {
   }
 }
 
+// A language that was not loaded at start-up is fetched on demand (i18n.js), and the panel keeps the current one until
+// it is in; apply the display settings again then, which rebuilds the layout in the new language.
+if (I18n) window.addEventListener(I18n.LOADED_EVENT, () => applyDisplay());
+
+const CUSTOM_THEME_VARS = ['--bg', '--card', '--card-hi', '--line', '--text', '--muted', '--dim'];
+/**
+ * The "custom" theme (Settings › Display): the user's own colours set as the theme variables on the body, or, with
+ * null, removed again so a built-in theme applies. rgba() rather than color-mix(): Android 5's WebView lacks it.
+ */
+function applyCustomTheme(c) {
+  const s = document.body.style;
+  if (!c) {
+    CUSTOM_THEME_VARS.forEach((v) => s.removeProperty(v));
+    s.removeProperty('color-scheme');
+    return;
+  }
+  const rgb = (hex, fallback) => hexToRgb(hex) || fallback;
+  const card = rgb(c.card, '255, 255, 255');
+  const op = Math.min(100, Math.max(0, Number.isFinite(+c.cardOpacity) ? +c.cardOpacity : 5)) / 100;
+  const muted = rgb(c.muted, '138, 148, 163');
+  const bg = rgb(c.bg, '6, 8, 11');
+  s.setProperty('--bg', `rgb(${bg})`);
+  s.setProperty('--card', `rgba(${card}, ${op})`);
+  // a pressed or highlighted widget is a little more opaque than the rest
+  s.setProperty('--card-hi', `rgba(${card}, ${Math.min(1, op + 0.04)})`);
+  s.setProperty('--line', `rgb(${rgb(c.line, '32, 36, 42')})`);
+  s.setProperty('--text', `rgb(${rgb(c.text, '238, 242, 246')})`);
+  s.setProperty('--muted', `rgb(${muted})`);
+  s.setProperty('--dim', `rgba(${muted}, 0.7)`);
+  // a light background gets light form controls and scrollbars
+  const [r, g, b] = bg.split(',').map(Number);
+  s.setProperty('color-scheme', 0.2126 * r + 0.7152 * g + 0.0722 * b > 140 ? 'light' : 'dark');
+}
+
 export function applyDisplay() {
   const d = cfg.display || {};
   const langChanged = I18n ? I18n.setLang(d.language || 'auto') : false;
   LOCALE = I18n ? I18n.getLocale() : 'en-GB';
   I18n?.applyDom();
   // theme and accent apply in the preview and the browser too
-  document.body.dataset.theme = ['amoled', 'midnight', 'warm', 'graphite'].includes(d.theme) ? d.theme : 'default';
+  document.body.dataset.theme = ['amoled', 'midnight', 'warm', 'graphite', 'custom'].includes(d.theme) ? d.theme : 'default';
+  applyCustomTheme(d.theme === 'custom' ? d.customTheme : null);
   const accent = hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   DEFAULT_AMBIENT = accent || '45, 212, 191';

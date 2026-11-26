@@ -28,6 +28,13 @@
   <a href="README.zh-Hant.md">中文（繁體）</a>
 </p>
 
+> [!NOTE]
+> **Este é um fork independente.** O [phone-box-proprio](https://github.com/DanielVMedeiros/phone-box-proprio) é um
+> projeto à parte que usa como base o [PhoneBox](https://github.com/ersinkoc/phonebox), de Ersin KOÇ, sob a
+> [licença MIT](../LICENSE) original. Não tem vínculo com o projeto original nem endosso dele. Os links de download,
+> a demonstração e as releases abaixo são do projeto original e não incluem as mudanças deste fork.
+> Veja [FORK.md](FORK.md) para saber o que muda e como compilar esta versão.
+
 <p align="center"><b>Transforme um celular Android antigo em um painel de mesa para o seu computador.</b><br>
 Estatísticas do PC, sessões de programação com IA, música e controles por toque via USB ou Wi-Fi.</p>
 
@@ -37,6 +44,17 @@ Estatísticas do PC, sessões de programação com IA, música e controles por t
 </p>
 
 <p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox mostrando as páginas de automação, home e planner em três telefones Android"></p>
+
+## Sobre este fork
+
+Este repositório mantém o histórico do PhoneBox original e acrescenta mudanças próprias:
+
+- **Só o idioma ativo é carregado.** O painel e a página de configurações carregavam todas as traduções (cerca de
+  5 MB de JavaScript) a cada abertura; agora carregam o inglês e o idioma em uso, e baixam outro só quando você
+  troca de idioma.
+
+Dúvidas e pull requests sobre essas mudanças ficam aqui; problemas do código original vão para o
+[projeto original](https://github.com/ersinkoc/phonebox). Detalhes em [FORK.md](FORK.md).
 
 ## O que você pode fazer
 
@@ -86,10 +104,12 @@ O PhoneBox conecta o celular e o computador diretamente. Ele dispensa conta e n�
 - [Guia do usuário e galeria de widgets](GUIDE.md)
 - [Temas, fontes e visualização](APPEARANCE.md)
 - [Guia de Control Deck](CONTROL-DECK.md)
+- [Sobre este fork](FORK.md)
 - [Desenvolvimento e testes](DEVELOPMENT.md)
 - [Política de privacidade](../PRIVACY.md)
 - [Changelog](../CHANGELOG.md)
 
 ## Licença
 
-[PhoneBox é lançado sob a licença MIT.](../LICENSE)
+[PhoneBox é lançado sob a licença MIT.](../LICENSE) O aviso de copyright original (Ersin KOÇ) foi mantido; este
+fork é distribuído sob a mesma licença.

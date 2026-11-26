@@ -14,6 +14,7 @@ const LANGUAGES = ['en', 'tr', 'de', 'fr', 'es', 'it', 'pt', 'pt-BR', 'nl', 'pl'
 for (const lang of LANGUAGES) {
   test(`the Immich photo source strings are in ${lang}`, async ({ page }) => {
     await page.goto('/panel/');
+    await page.evaluate(() => window.PhoneBoxI18n.load()); // i18n.js loads only the active language; these compare all
     const found = await page.evaluate(({ lang, keys }) => {
       const S = window.PhoneBoxI18n.STRINGS[lang];
       return keys.map((k) => [k, S[k]]);

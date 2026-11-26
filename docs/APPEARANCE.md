@@ -44,6 +44,28 @@ retaining meaningful content such as album art, signal-meter colors and circular
 choices take precedence over a preset. Page edge padding always reserves the device safe area and page-navigation
 space. Grid spacing uses CSS grid gap, keeping widget coordinates unchanged.
 
+## Custom theme
+
+**Settings › Display › Theme › Custom** paints the panel with your own colours: **Background**, **Widgets** (the
+widgets' surface), **Widget opacity** (0–100 %, default 5), **Text**, **Secondary text** and **Borders**. It starts
+from the default theme's colours, so choosing it changes nothing until you pick one. The live preview shows the
+colours before you save. A light background also switches the panel's form controls to their light look.
+
+Widget opacity keeps the surfaces translucent like the built-in themes: at a low value the background and the
+wallpaper show through the widgets; at 100 % they are solid. The accent colour stays a separate setting. The colours
+are kept when you pick another theme, so going back to Custom restores them. In `config.json`:
+
+```json
+{
+  "display": {
+    "theme": "custom",
+    "customTheme": { "bg": "#f4f1e8", "card": "#000000", "cardOpacity": 10, "text": "#1d1b16", "muted": "#6b6457", "line": "#c9c2b2" }
+  }
+}
+```
+
+A colour that is not `#rrggbb` goes back to its default when the agent loads the settings.
+
 ## Wallpaper
 
 **Settings › Display › Wallpaper** puts a picture of your own (JPEG, PNG or WEBP, up to 4 MB) behind every page.

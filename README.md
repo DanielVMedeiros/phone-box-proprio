@@ -28,6 +28,13 @@
   <a href="docs/README.zh-Hant.md">中文（繁體）</a>
 </p>
 
+> [!NOTE]
+> **This is an independent fork.** [phone-box-proprio](https://github.com/DanielVMedeiros/phone-box-proprio) is a
+> separate project based on [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin KOÇ, used under its
+> [MIT license](LICENSE). It is not affiliated with or endorsed by the original project. The download links,
+> installers, live demo and releases below belong to the original project and do not include this fork's changes.
+> See [docs/FORK.md](docs/FORK.md) for what differs and how to build this version.
+
 <p align="center"><b>Turn an old Android phone into a desk panel for your computer.</b><br>
 PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>
 Windows, Linux and macOS. No root, PhoneBox account or cloud service required.</p>
@@ -52,6 +59,19 @@ Windows, Linux and macOS. No root, PhoneBox account or cloud service required.</
 PhoneBox pairs a full-screen **Android app** with a small **desktop agent**. Build your panel in a browser-based
 visual editor: **136 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
 their own layouts, or switch one phone between paired computers.
+
+## About this fork
+
+This repository keeps the original PhoneBox history and adds its own changes on top:
+
+- **Only the active language is loaded.** The panel and the settings page used to load every translation (about
+  5 MB of JavaScript) on each start; they now load English plus the language in use, and fetch another one only
+  when you switch to it.
+- **A custom colour theme.** Settings › Display › Theme › Custom picks the panel's background, widget, text and
+  border colours, with a live preview.
+
+Questions and pull requests about these changes belong here. Issues with the original code go to the
+[original project](https://github.com/ersinkoc/phonebox). Details: [docs/FORK.md](docs/FORK.md).
 
 ## What you can do
 
@@ -175,6 +195,7 @@ Musl Linux (such as Alpine) has no release build. See the [full compatibility ta
 | [Appearance](docs/APPEARANCE.md) | Fonts, surfaces, presets, inheritance and live preview |
 | [Control Deck](docs/CONTROL-DECK.md) | Audio, media, OBS, shortcuts, tasks, protocols, dependencies and platform limits |
 | [Discord widget](docs/DISCORD.md) | Creating the Discord application, connecting it, controls and troubleshooting |
+| [About this fork](docs/FORK.md) | How this project relates to the original PhoneBox, what it changes and how to follow upstream |
 | [Development](docs/DEVELOPMENT.md) | Architecture, local demo, builds, tests, widget sources and isolated agent runs |
 | [Contributing](CONTRIBUTING.md) | Contribution scope, review expectations, privacy and required checks |
 | [Changelog](CHANGELOG.md) | Release history and unreleased changes |
@@ -225,6 +246,8 @@ Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Code signing policy
 
+This policy describes the official builds of the original project. This fork does not publish builds of its own.
+
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/).
 
@@ -244,7 +267,7 @@ People who tested PhoneBox on their own hardware:
 
 - [anandyakshit](https://github.com/anandyakshit): Android 7 support, on an Android 7.1.1 phone ([#73](https://github.com/ersinkoc/phonebox/issues/73)).
 
-## Sponsor
+## Sponsor of the original project
 
 <!-- sponsor: WrongStack -->
 <p align="center">
@@ -260,7 +283,7 @@ People who tested PhoneBox on their own hardware:
 </p>
 <!-- /sponsor: WrongStack -->
 
-## Star History
+## Star History of the original project
 
 <a href="https://www.star-history.com/#ersinkoc/phonebox&Date">
   <picture>
@@ -272,4 +295,5 @@ People who tested PhoneBox on their own hardware:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The original copyright notice (Ersin KOÇ) is kept unchanged; this fork is distributed under the same
+license.
