@@ -153,7 +153,7 @@ Swipe, tap the page dots or use the phone's volume keys to move between pages.
   ```
 
 - **From source:** see the [installation guide](docs/SETUP.md#other-ways-to-install) and [development guide](docs/DEVELOPMENT.md).
-- **winget:** manifests are prepared in [packaging/winget](packaging/winget); see the installation guide for details.
+- **winget:** manifests are prepared in [packaging/winget](https://github.com/ersinkoc/phonebox/tree/main/packaging/winget); see the installation guide for details.
 
 </details>
 
@@ -254,7 +254,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 - **Windows agent:** SignPath Foundation accepted the project and a test-signed build passed; releases stay unsigned
   until the Foundation's release certificate is issued.
   The intended signing target is `PhoneBoxAgent.exe` in the `win-x64` and `win-arm64` release zips, built by the
-  [release workflow](.github/workflows/release.yml). Every signing request requires manual approval.
+  [release workflow](https://github.com/ersinkoc/phonebox/blob/main/.github/workflows/release.yml). Every signing request requires manual approval.
   Bundled runtime and library notices are in [THIRD-PARTY-NOTICES.txt](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
 - **Android app:** release APKs use the project's own signing key, independently of SignPath.
 - **Team roles:** committer, reviewer and signing approver: [ersinkoc](https://github.com/ersinkoc).

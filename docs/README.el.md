@@ -125,7 +125,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
   ```
 
 - **Από τον πηγαίο κώδικα:** δείτε τον [οδηγό εγκατάστασης](SETUP.md#other-ways-to-install) και τον [οδηγό ανάπτυξης](DEVELOPMENT.md).
-- **winget:** τα manifests είναι έτοιμα στο [packaging/winget](../packaging/winget)· δείτε τον οδηγό εγκατάστασης για λεπτομέρειες.
+- **winget:** τα manifests είναι έτοιμα στο [packaging/winget](https://github.com/ersinkoc/phonebox/tree/main/packaging/winget)· δείτε τον οδηγό εγκατάστασης για λεπτομέρειες.
 
 </details>
 
@@ -207,7 +207,7 @@ python tools/demo-server.py
 
 - **Πράκτορας Windows:** η αίτηση στο SignPath Foundation εκκρεμεί· οι εκδόσεις είναι χωρίς υπογραφή μέχρι την έγκριση.
   Στόχος της υπογραφής είναι το `PhoneBoxAgent.exe` στο zip έκδοσης `win-x64`, που χτίζεται από τη
-  [ροή εργασίας έκδοσης](../.github/workflows/release.yml). Κάθε αίτημα υπογραφής απαιτεί χειροκίνητη έγκριση.
+  [ροή εργασίας έκδοσης](https://github.com/ersinkoc/phonebox/blob/main/.github/workflows/release.yml). Κάθε αίτημα υπογραφής απαιτεί χειροκίνητη έγκριση.
   Οι ειδοποιήσεις για το runtime και τις βιβλιοθήκες που περιλαμβάνονται βρίσκονται στο [THIRD-PARTY-NOTICES.txt](../agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
 - **Εφαρμογή Android:** τα APK των εκδόσεων χρησιμοποιούν το δικό τους κλειδί υπογραφής του έργου, ανεξάρτητα από το SignPath.
 - **Ρόλοι ομάδας:** committer, reviewer και εγκρίνων υπογραφής: [ersinkoc](https://github.com/ersinkoc).

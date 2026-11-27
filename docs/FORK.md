@@ -24,7 +24,7 @@ contribuidores listados no [changelog](../CHANGELOG.md).
 |---|---|
 | Código-base, widgets, agente, app Android/iOS | Projeto original, com as alterações listadas abaixo |
 | Releases, instaladores, `winget`, Homebrew e APK publicados | **Projeto original**: os comandos de instalação do README baixam as versões oficiais, sem as mudanças deste fork |
-| Demonstração ao vivo (`ersinkoc.github.io/phonebox`) | Projeto original |
+| Demonstração ao vivo (`ersinkoc.github.io/phonebox`) | Projeto original (este fork não publica site) |
 | Assinatura de código (SignPath), patrocinadores e histórico de estrelas | Projeto original |
 | Problemas, sugestões e pull requests sobre as mudanças daqui | **Este repositório** |
 | Vulnerabilidades do código original | [SECURITY.md](../SECURITY.md) do projeto original |
@@ -76,6 +76,25 @@ atualização automática está **sempre desligada**. O agente a desliga ao carr
 arquivo antigo tenha `"updates": { "auto": true }`, e a página de configurações não mostra mais esse botão.
 **Verificar agora** continua mostrando se o original tem versão nova. **Atualizar agora**, se usado, instala a
 versão **oficial**, sem as mudanças daqui.
+
+### Nada publicado ou acionado em nome do projeto original
+
+Arquivos que só faziam sentido no repositório do autor foram removidos ou trocados:
+
+- **Workflows removidos:** `pages.yml` (publicava a demonstração no GitHub Pages; aqui falhava porque este fork não
+  publica site), `release.yml` e `sign-test.yml` (dependem das chaves de assinatura do autor). O `setup.yml` não roda
+  mais toda semana, só em push e pull request que mexem nos instaladores. O build e os testes continuam a cada push.
+- **Removidos:** `.github/FUNDING.yml` (botão de patrocínio do autor), `.github/dependabot.yml` (pull requests
+  automáticos) e `packaging/winget` (manifestos publicados em nome do autor).
+- **Pareamento por QR code:** o QR code agora é o link do próprio app, `phonebox://pair?...`, e não passa mais por uma
+  página no site do autor. O app Android e o iOS só aceitam esse formato. A câmera do celular precisa oferecer abrir o
+  link; se a sua não oferecer, use o Google Lens ou pareie pelo cabo USB.
+- **Links:** o botão de baixar o app na janela de pareamento e os links das issues apontam para este repositório. O
+  serviço de letras de música recebe o endereço deste repositório como identificação.
+
+Continuam apontando para o original, de propósito: o aviso de copyright em `LICENSE` (exigido pela licença MIT), os
+créditos e links da documentação e do changelog, e o nome de pacote `net.oxog.phonebox.*` (um identificador interno,
+que não envia nada ao autor). **Verificar agora**, em Atualizações, consulta as versões do original.
 
 ## Como acompanhar o projeto original
 

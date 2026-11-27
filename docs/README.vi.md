@@ -122,7 +122,7 @@ Vuốt, chạm vào các chấm chỉ trang hoặc dùng phím âm lượng củ
   ```
 
 - **Từ mã nguồn:** xem [hướng dẫn cài đặt](SETUP.md#other-ways-to-install) và [hướng dẫn phát triển](DEVELOPMENT.md).
-- **winget:** các manifest đã được chuẩn bị sẵn trong [packaging/winget](../packaging/winget); xem hướng dẫn cài đặt để biết chi tiết.
+- **winget:** các manifest đã được chuẩn bị sẵn trong [packaging/winget](https://github.com/ersinkoc/phonebox/tree/main/packaging/winget); xem hướng dẫn cài đặt để biết chi tiết.
 
 </details>
 
@@ -204,7 +204,7 @@ Ký mã miễn phí do [SignPath.io](https://about.signpath.io/) cung cấp, ch�
 
 - **Agent Windows:** hồ sơ tại SignPath Foundation đang chờ duyệt; các bản phát hành chưa được ký cho đến khi được phê duyệt.
   Đối tượng ký dự kiến là `PhoneBoxAgent.exe` trong tệp zip bản phát hành `win-x64`, được dựng bởi
-  [quy trình phát hành](../.github/workflows/release.yml). Mọi yêu cầu ký đều cần phê duyệt thủ công.
+  [quy trình phát hành](https://github.com/ersinkoc/phonebox/blob/main/.github/workflows/release.yml). Mọi yêu cầu ký đều cần phê duyệt thủ công.
   Thông báo về runtime và thư viện đi kèm nằm trong [THIRD-PARTY-NOTICES.txt](../agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
 - **Ứng dụng Android:** các APK bản phát hành dùng khóa ký riêng của dự án, độc lập với SignPath.
 - **Vai trò trong nhóm:** người commit, người review và người phê duyệt ký số: [ersinkoc](https://github.com/ersinkoc).

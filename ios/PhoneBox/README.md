@@ -60,8 +60,7 @@ toolchain (the macOS workflow runs them):
 swift test --package-path ios/PhoneBox/PhoneBoxKit
 ```
 
-They cover both pairing-link forms (`https://ersinkoc.github.io/phonebox/pair/#…` and
-`phonebox://pair?…`), the allowed private/Tailscale IPv4 ranges, the check code, the `/agent/*` proxy
+They cover the pairing link (`phonebox://pair?…`), the allowed private/Tailscale IPv4 ranges, the check code, the `/agent/*` proxy
 allowlist (panel header, read-only images, methods and traversal attempts), and the USB handshake lines.
 
 ## GitHub Actions

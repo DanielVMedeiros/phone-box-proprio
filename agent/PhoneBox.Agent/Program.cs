@@ -316,7 +316,8 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     var hosts = Lan.Addresses();
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    // this fork's own releases page: the original project's APK would not carry this fork's changes
+    var apk = "https://github.com/DanielVMedeiros/phone-box-proprio/releases/latest";
     return Results.Json(new
     {
         enabled = true,

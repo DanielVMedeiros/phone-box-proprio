@@ -174,7 +174,7 @@ The settings are at <http://127.0.0.1:8765>, on Windows also from the tray icon.
   scoop install main/adb phonebox/phonebox
   ```
 
-- **winget**: a package (`ersinkoc.PhoneBox`) is prepared in [`packaging/winget`](../packaging/winget) for
+- **winget**: a package (`ersinkoc.PhoneBox`) is prepared in [`packaging/winget`](https://github.com/ersinkoc/phonebox/tree/main/packaging/winget) for
   winget-pkgs. Once it is accepted, `winget install ersinkoc.PhoneBox` will install it.
 - **Windows x64 installer**: `PhoneBox-<version>-win-x64-setup.exe` on the release installs for the current user (no
   administrator), into the folder the agent updates itself in, with a Start Menu shortcut and an optional *Start PhoneBox
