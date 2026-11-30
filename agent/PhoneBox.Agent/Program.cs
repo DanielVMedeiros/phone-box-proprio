@@ -140,6 +140,11 @@ AddMonitor<ObsMonitor>(builder.Services);
 AddMonitor<DiscordMonitor>(builder.Services);
 AddMonitor<SteamMonitor>(builder.Services);
 builder.Services.AddSingleton<SteamLibrary>();
+// the gaming widgets of this fork (docs/FORK.md): Game launcher, Game mode, Connection quality, Game performance
+builder.Services.AddSingleton<GameLibrary>();
+builder.Services.AddSingleton<GameMode>();
+AddMonitor<HostPinger>(builder.Services);
+AddMonitor<FrameMonitor>(builder.Services);
 builder.Services.AddSingleton(sp => new LyricsService(sp.GetRequiredService<ConfigStore>(), sp.GetRequiredService<ILogger<LyricsService>>()));
 AddMonitor<BatteryMonitor>(builder.Services);
 AddMonitor<RuleEngine>(builder.Services);
@@ -815,6 +820,32 @@ app.MapPost("/api/steam/launch", (string? id, string? widget, HttpRequest req, S
     library.Launch(req.Headers["X-PhoneBox-Device"].ToString(), widget, id) is { } refused
         ? Results.BadRequest(new { error = refused.Error, code = refused.Code })
         : Results.Ok(new { ok = true }));
+// The gaming widgets of this fork. Each request names its widget ("widget=pageId/widgetId") and the agent uses that
+// widget's own options: which stores, apps, plan or hosts, and whether the phone may start or switch anything.
+app.MapGet("/api/games", (string? widget, HttpRequest req, GameLibrary games) =>
+    Results.Json(games.View(req.Headers["X-PhoneBox-Device"].ToString(), widget)));
+app.MapGet("/api/games/icon", (string? widget, string? id, HttpRequest req, HttpResponse res, GameLibrary games) =>
+{
+    if (games.Icon(req.Headers["X-PhoneBox-Device"].ToString(), widget, id) is not { } icon) return Results.NotFound();
+    res.Headers.CacheControl = "private, max-age=86400";
+    return Results.File(icon.Bytes, icon.Type);
+});
+app.MapPost("/api/games/launch", (string? widget, string? id, HttpRequest req, GameLibrary games) =>
+    games.Launch(req.Headers["X-PhoneBox-Device"].ToString(), widget, id) is { } refused
+        ? Results.BadRequest(new { error = refused.Error, code = refused.Code })
+        : Results.Ok(new { ok = true }));
+app.MapGet("/api/gamemode", (string? widget, HttpRequest req, GameMode mode) =>
+    Results.Json(mode.View(req.Headers["X-PhoneBox-Device"].ToString(), widget)));
+app.MapPost("/api/gamemode", async (string? widget, bool? on, HttpRequest req, GameMode mode, CancellationToken ct) =>
+{
+    var view = await mode.Switch(req.Headers["X-PhoneBox-Device"].ToString(), widget, on == true, ct);
+    return view.Error is null ? Results.Json(view) : Results.BadRequest(new { error = "Turn on \"Let the phone switch Game mode\" in this widget's settings", code = view.Error });
+});
+app.MapGet("/api/pinghosts", (string? widget, HttpRequest req, HostPinger pinger) =>
+    Results.Json(pinger.View(req.Headers["X-PhoneBox-Device"].ToString(), widget)));
+app.MapGet("/api/frames", (string? widget, HttpRequest req, FrameMonitor frames) =>
+    Results.Json(frames.View(req.Headers["X-PhoneBox-Device"].ToString(), widget)));
+
 // Synced lyrics of the track playing now, from LRCLIB, for the asking widget ("widget=pageId/widgetId"): only when that
 // widget is on an enabled page with "Look up lyrics on LRCLIB" turned on (off by default). The track is the one Now playing
 // shows (the agent's own media snapshot, with PhoneBox's Internet Radio in its place while that plays or is paused, which

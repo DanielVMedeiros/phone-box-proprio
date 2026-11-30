@@ -68,6 +68,37 @@ widgets, opacidade dos widgets, texto, texto secundário e bordas. Os seletores 
 a pré-visualização ao vivo mostra as cores antes de salvar. As cores ficam em `display.customTheme` no `config.json`
 e são mantidas ao trocar de tema. Detalhes em [APPEARANCE.md](APPEARANCE.md#custom-theme).
 
+### Widgets para jogos
+
+Quatro widgets novos, no editor de páginas (categorias **Computer** e **Control Deck**):
+
+| Widget | O que mostra | O que precisa |
+|---|---|---|
+| **Game launcher** (Lançador de jogos) | Os jogos instalados da Steam, da Epic e da Riot, mais os que você adicionar à mão (`Nome=C:\Jogos\jogo.exe`), numa grade com capa ou ícone. Um toque abre o jogo. | Nada: lê os arquivos das próprias lojas. Abrir jogos pelo celular vem **desligado**; ligue em "Let the phone start games" no widget. |
+| **Game mode** (Modo jogo) | Um botão: fecha os apps da lista (Docker, Ollama, Teams…) e troca o plano de energia. Outro toque volta o plano e reabre os apps. | Ligar pelo celular vem **desligado**; ligue em "Let the phone switch Game mode". Os apps primeiro recebem o pedido de fechar, como no X da janela, e só são encerrados se não fecharem em 5 s. Processos do sistema são protegidos. |
+| **Connection quality** (Qualidade da conexão) | Ping, jitter e perda de pacotes de até 6 servidores (`Nome=host`), com gráfico dos últimos 2 minutos. | Nada. Os servidores vêm das opções do widget, e o agente só mede enquanto algum celular mostra o widget. |
+| **Game performance** (Desempenho do jogo) | FPS, 1% low e tempo de quadro do jogo em primeiro plano, mais uso e temperatura de CPU e GPU. | O **PresentMon** da Intel (veja abaixo). As temperaturas precisam do LibreHardwareMonitor, como nos outros widgets. |
+
+O Discord não deixa apps de terceiros mudarem o seu status, então o Modo jogo não liga o "não perturbe" do Discord.
+
+#### Configurar o PresentMon (para o widget de FPS)
+
+O Windows não tem uma forma pública de ler o FPS de um jogo. O PresentMon é a ferramenta gratuita e de código
+aberto da Intel que os fabricantes de placas de vídeo usam para isso.
+
+1. Baixe o executável de console em <https://github.com/GameTechDev/PresentMon/releases> (o arquivo
+   `PresentMon-<versão>-x64.exe`) e coloque em `%LOCALAPPDATA%\PhoneBox-proprio	ools\`. O agente também procura no
+   `PATH`, nos pacotes do WinGet e na pasta de instalação da Intel; ou indique o caminho na opção do widget.
+2. O PresentMon lê os quadros por um rastreamento de desempenho do Windows, que exige permissão. Sem rodar o agente
+   como administrador, adicione o seu usuário ao grupo **Usuários de log de desempenho** (*Performance Log Users*).
+   Abra um PowerShell **como administrador** e rode:
+   ```powershell
+   Add-LocalGroupMember -SID S-1-5-32-559 -Member $env:USERNAME
+   ```
+   Depois **saia da conta do Windows e entre de novo** (ou reinicie), para a permissão valer.
+3. Abra um jogo: o widget mostra o FPS do jogo que estiver em primeiro plano. O PresentMon só roda enquanto algum
+   celular mostra o widget e é encerrado 30 s depois.
+
 ### Atualizações automáticas desligadas
 
 O agente original instala sozinho, a cada 6 horas, as versões publicadas no GitHub do projeto original (o agente e o

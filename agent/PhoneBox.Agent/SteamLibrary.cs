@@ -180,7 +180,8 @@ public sealed class SteamLibrary(ConfigStore config, ILogger<SteamLibrary> log)
     /// <summary>How many manifests were parsed (tests: an unchanged file is not read again).</summary>
     internal int ManifestReads { get; private set; }
 
-    public bool Wanted() => config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type == "steam-library");
+    // the Game launcher (GameLibrary) shows the Steam games too, so it counts as well
+    public bool Wanted() => config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type is "steam-library" or GameLibrary.Type);
 
     /// <summary>
     /// Starting games is opt-in per widget: <paramref name="widget"/> ("pageId/widgetId", or "pageId/stackId:cardId" for a

@@ -482,7 +482,121 @@ nav a.on::before { color: var(--accent); }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* ---------------------------------------------------------------- this fork: the new look
+   Neutral chrome with one ink colour for actions and selection; colour is kept for data and state. Light and dark
+   follow the system unless the header's theme button picks one (saved in this browser as pb.uiTheme). */
+:root, :root[data-ui-theme="light"] {
+  --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f8f9fb; --rail: #fbfbfc; --line: #e3e6eb; --line-2: #d9dde3; --hover: #e9ecf0;
+  --text: #14171c; --text-2: #3d4450; --muted: #5f6774;
+  --accent: #14171c; --accent-ink: #ffffff; --focus: #2370cd;
+  --danger: #c02a2b; --ok: #0a8a1d; --warn: #b45309; --shadow: none;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ui-theme="light"]) {
+    --bg: #07090c; --panel: #10141a; --panel-2: #161b22; --rail: #0b0e12; --line: #1c232d; --line-2: #2a3340; --hover: #161b22;
+    --text: #e8ecf1; --text-2: #c3cad3; --muted: #8b95a3;
+    --accent: #e8ecf1; --accent-ink: #07090c; --focus: #519ced;
+    --danger: #eb6263; --ok: #3cc451; --warn: #fbb315; --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-ui-theme="dark"] {
+  --bg: #07090c; --panel: #10141a; --panel-2: #161b22; --rail: #0b0e12; --line: #1c232d; --line-2: #2a3340; --hover: #161b22;
+  --text: #e8ecf1; --text-2: #c3cad3; --muted: #8b95a3;
+  --accent: #e8ecf1; --accent-ink: #07090c; --focus: #519ced;
+  --danger: #eb6263; --ok: #3cc451; --warn: #fbb315; --shadow: none;
+  color-scheme: dark;
+}
+body { font: 14px/1.45 Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+code, .cmdline, textarea.json, table.items td.val { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace; }
+:focus-visible, .switch input:focus-visible + span { outline-color: var(--focus); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+input:focus, select:focus, textarea:focus { border-color: var(--focus); }
+input[type=text], input[type=number], input[type=time], input[type=search], select, textarea { background: var(--panel); border-color: var(--line-2); }
+
+header { background: var(--panel); backdrop-filter: none; padding: 10px 20px; min-height: 60px; }
+header img { border-radius: 7px; }
+header h1 { font-size: 15px; font-weight: 600; }
+header .ver { font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; font-size: 11px; }
+.pill { background: var(--panel-2); border-color: var(--line); }
+.pill.on { background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.pill.on i { box-shadow: none; }
+#langSel { background: var(--panel) !important; border-color: var(--line-2) !important; }
+
+.btn { border-color: var(--line-2); border-radius: 8px; font-weight: 500; }
+.btn:hover:not(:disabled) { background: var(--panel-2); border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, var(--bg)); }
+.btn.primary:disabled { opacity: .35; }
+.is-dirty #save::before { border-color: var(--warn); }
+.icon-btn { border-color: var(--line-2); border-radius: 8px; }
+.upd-top { color: var(--text); background: var(--panel-2); border-color: var(--line-2); }
+
+#themeBtn::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: center / contain no-repeat var(--theme-ico); mask: center / contain no-repeat var(--theme-ico); }
+#themeBtn { --theme-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='13' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E"); }
+:root[data-ui-theme="light"] #themeBtn { --theme-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E"); }
+:root[data-ui-theme="dark"] #themeBtn { --theme-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11Z'/%3E%3C/svg%3E"); }
+
+.layout { grid-template-columns: 220px minmax(0, 1fr); gap: 0; max-width: none; padding: 0; min-height: calc(100vh - 61px); }
+nav { top: 61px; gap: 2px; padding: 16px 12px; background: var(--rail); border-right: 1px solid var(--line); min-height: calc(100vh - 61px); }
+nav .nav-group { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; }
+nav .nav-group ~ .nav-group { padding-top: 18px; }
+nav a { padding: 8px 10px; font-size: 13px; color: var(--text-2); border-radius: 8px; }
+nav a:hover { background: var(--hover); color: var(--text); }
+nav a.on, nav a.on:hover { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 500; }
+nav a.on::before { color: currentColor; }
+nav a[href="#integrations"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8ZM12 18v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8ZM12 18v4'/%3E%3C/svg%3E"); }
+nav a[href="#phone"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E"); }
+main { padding: 24px 28px 48px; min-width: 0; max-width: 1240px; }
+
+h2 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
+.lead { color: var(--muted); }
+.card { border-radius: 12px; box-shadow: none; padding: 18px 20px; }
+.card h3 { font-size: 15px; font-weight: 600; }
+.field label { color: var(--text-2); font-weight: 500; }
+.opt-section { font-weight: 600; letter-spacing: .12em; font-size: 10px; }
+.seg { border: 0; background: var(--hover); padding: 3px; gap: 2px; border-radius: 9px; }
+.seg button { background: transparent; color: var(--muted); border-radius: 7px; font-weight: 500; }
+.seg button.on { background: var(--panel); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg button:hover:not(.on) { background: transparent; color: var(--text); }
+.switch span { background: var(--line-2); }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { background: var(--accent-ink); }
+.check input { accent-color: var(--accent); }
+.ptab:hover { background: var(--hover); }
+.ptab.on { background: var(--panel); border-color: var(--line-2); box-shadow: none; }
+.ptab.on .pt-num { color: var(--text); }
+.phone { background: #0b0d10; border-color: #1c232d; box-shadow: none; }
+.wb.sel { border-color: #e8ecf1; box-shadow: 0 0 0 3px rgba(232, 236, 241, .25); }
+.rz { background: linear-gradient(135deg, transparent 50%, #e8ecf1 50%); }
+.tpl:hover, .key.add:hover { border-color: var(--muted); }
+.rule .live { color: var(--ok); }
+.toast { background: var(--text); color: var(--bg); }
+.toast::before { background: var(--ok); color: #fff; }
+
+/* Integrations and Phone & display are two views of the General section: each shows only its own cards */
+#general[data-view] > .lead { display: none; }
+#general[data-view="integrations"] > .card:not([data-group="integrations"]),
+#general[data-view="phone"] > .card:not([data-group="phone"]) { display: none !important; }
+#general > .view-lead { display: none; }
+#general[data-view="integrations"] > .view-lead.for-integrations, #general[data-view="phone"] > .view-lead.for-phone { display: block; }
+input[type=range] { accent-color: var(--accent); }
+.deck { max-width: 880px; } /* keys keep a phone-like size on a wide window */
+section { scroll-margin-top: 76px; } /* a #hash jump keeps the section title clear of the sticky header */
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  nav { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+  nav .nav-group { display: none; }
+  main { padding: 16px; }
+}
 </style>
+<script>
+// the theme button's choice, before the first paint so the page does not flash in the other theme
+try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.uiTheme = t; } catch (e) {}
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -492,6 +606,7 @@ nav a.on::before { color: var(--accent); }
   <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
   <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px"></select>
+  <button class="btn" id="themeBtn" type="button" data-i18n-title="s.theme.system" title="Theme: follow the system" aria-label="Theme: follow the system" style="width:36px;padding:0;display:inline-grid;place-items:center"></button>
   <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
   <button class="btn primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button>
   <button class="btn" id="openPhone" data-i18n="s.openOnPhone">Open on phone</button>
@@ -501,11 +616,14 @@ nav a.on::before { color: var(--accent); }
 
 <div class="layout">
   <nav id="nav">
+    <span class="nav-group" data-i18n="s.nav.groupPanel">Panel</span>
     <a href="#pages" class="on" data-i18n="s.nav.pages">Pages</a>
     <a href="#shortcuts" data-i18n="s.nav.shortcuts">Shortcuts</a>
     <a href="#rules" data-i18n="s.nav.rules">Rules</a>
+    <span class="nav-group" data-i18n="s.nav.groupSetup">Set up</span>
+    <a href="#integrations" data-i18n="s.nav.integrations">Integrations</a>
+    <a href="#phone" data-i18n="s.nav.phone">Phone &amp; display</a>
     <a href="#webhooks" data-i18n="s.nav.webhooks">Webhooks</a>
-    <a href="#general" data-i18n="s.nav.general">General</a>
     <a href="#advanced" data-i18n="s.nav.advanced">Advanced</a>
   </nav>
 
@@ -567,7 +685,9 @@ nav a.on::before { color: var(--accent); }
     </section>
 
     <section id="general">
-      <h2 data-i18n="s.nav.general">General</h2>
+      <h2 id="generalTitle" data-i18n="s.nav.general">General</h2>
+      <p class="lead view-lead for-integrations" data-i18n="s.integrations.lead">Services and programs the widgets use. Everything stays on this computer.</p>
+      <p class="lead view-lead for-phone" data-i18n="s.phoneDisplay.lead">How the panel looks and behaves on the phone, and how the phone connects.</p>
       <div class="card" id="appearanceSettings"></div>
       <div class="card" id="controlSettings"></div>
       <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
@@ -3892,6 +4012,7 @@ function applyLanguageUi(langPref) {
   if ($('langSel')) $('langSel').value = I18n.getPref();
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
+  showUiTheme();
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
   if ($('advancedVersionLabel')) $('advancedVersionLabel').textContent = tc('Version');
@@ -4357,10 +4478,48 @@ function fitLeads() {
 }
 window.addEventListener('resize', fitLeads);
 
+// Integrations and Phone & display are two views of the General section (#general itself still shows every card).
+// Each card goes to one of them by its heading, so a card added later lands in Integrations until it is listed here.
+const PHONE_CARDS = new Set(['s.phoneMic.title', 's.night.title', 's.display.title', 's.oled.title', 's.pageSwitch.title', 's.kiosk.title',
+  's.battery.title', 's.bridge.title', 's.conn.title', 's.phones.title', 's.wifi.title', 's.updates.title']);
+const GENERAL_VIEWS = { integrations: 's.nav.integrations', phone: 's.nav.phone' };
+function groupGeneralCards() {
+  document.querySelectorAll('#general > .card').forEach((card) => {
+    const key = card.querySelector(':scope > h3[data-i18n]')?.dataset.i18n;
+    card.dataset.group = card.id === 'appearanceSettings' || PHONE_CARDS.has(key) ? 'phone' : 'integrations';
+  });
+}
+
+// the header's theme button: follow the system, light, dark (kept in this browser only)
+const UI_THEMES = ['system', 'light', 'dark'];
+function showUiTheme() {
+  const cur = document.documentElement.dataset.uiTheme || 'system';
+  const label = t('s.theme.' + cur);
+  const btn = $('themeBtn');
+  if (!btn) return;
+  btn.dataset.i18nTitle = 's.theme.' + cur;
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+}
+$('themeBtn')?.addEventListener('click', () => {
+  const cur = document.documentElement.dataset.uiTheme || 'system';
+  const next = UI_THEMES[(UI_THEMES.indexOf(cur) + 1) % UI_THEMES.length];
+  if (next === 'system') delete document.documentElement.dataset.uiTheme;
+  else document.documentElement.dataset.uiTheme = next;
+  try { if (next === 'system') localStorage.removeItem('pb.uiTheme'); else localStorage.setItem('pb.uiTheme', next); } catch (e) {}
+  showUiTheme();
+});
+
 function route() {
   const id = (location.hash || '#pages').slice(1);
-  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
+  const section = GENERAL_VIEWS[id] ? 'general' : id;
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === section));
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+  const general = $('general');
+  if (GENERAL_VIEWS[id]) general.dataset.view = id; else delete general.dataset.view;
+  const title = $('generalTitle');
+  title.dataset.i18n = GENERAL_VIEWS[id] || 's.nav.general';
+  title.textContent = t(title.dataset.i18n);
   if (id === 'webhooks') loadPushed();
   fitLeads();
 }
@@ -4373,8 +4532,10 @@ if (window.PhoneBoxI18n) {
     if (languageBound) renderLocalizedSections();
   });
 }
+groupGeneralCards();
 route();
 applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
+showUiTheme();
 fitLeads();
 load();
 setInterval(loadInfo, 5000);

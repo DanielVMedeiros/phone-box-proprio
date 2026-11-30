@@ -186,6 +186,8 @@ public sealed partial class ControlDeck : BackgroundService
     }
 
     public string TaskOutput(string id) => _tasks.Output(id);
+    /// <summary>The computer's power plans, the active one with State "Active" (the Game mode widget).</summary>
+    public IReadOnlyList<DeckItem> PowerPlans() => _native.PowerPlans();
 
     public async Task<DeckResult> Act(string kind, string? id, string? op, int? value, bool? muted, string? lease, CancellationToken ct)
     {

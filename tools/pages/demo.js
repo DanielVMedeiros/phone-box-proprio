@@ -169,6 +169,7 @@
   };
   let pushVersion = 1;
   let rulesPaused = 0;
+  let demoGameMode = { on: false, since: null }; // the Game mode widget (this fork)
   // the phone reports its battery through /api/phone/battery; /api/charge serves the last report
   let phoneBattery = { level: 72, plugged: true, temp: 29, at: now() - 20e3, source: 'usb', usb: 'configured' };
   let approvals = [];
@@ -702,6 +703,53 @@
       }
       return DEMO_GAMES.some((g) => g[0] === q.get('id')) ? json({ ok: true }) : json({ error: 'That game is not installed', code: 'notinstalled' }, 400);
     }
+    // this fork's gaming widgets: made-up games, apps and hosts, answered only for a widget on an enabled page
+    if (path === '/api/games') {
+      const gw = panelWidget(await config(), q.get('widget'), 'game-launcher');
+      if (!gw) return json({ found: false, running: null, games: [] });
+      const stores = gw.options?.stores || ['steam', 'epic', 'riot', 'custom'];
+      const all = [...DEMO_GAMES.filter((g) => g[3] === 'ready').map(([id, name, hoursAgo]) => ({ id: 'steam:' + id, store: 'steam', name,
+        lastPlayed: hoursAgo == null ? 0 : Math.floor(now() / 1000) - hoursAgo * 3600, icon: true })),
+        { id: 'epic:Sugar', store: 'epic', name: 'Rocket League', lastPlayed: 0, icon: false },
+        { id: 'riot:valorant.live', store: 'riot', name: 'VALORANT', lastPlayed: 0, icon: false }];
+      return json({ found: true, running: 'steam:900010', games: all.filter((g) => stores.includes(g.store)) });
+    }
+    // the Steam games' covers are drawn by swapDemoImg below; the others have no icon in the demo
+    if (path === '/api/games/icon') return new Response('', { status: 404 });
+    if (path === '/api/games/launch' && method === 'POST') {
+      if (panelWidget(await config(), q.get('widget'), 'game-launcher')?.options?.allowLaunch !== true) return json({ error: 'off', code: 'off' }, 400);
+      return json({ ok: true });
+    }
+    if (path === '/api/gamemode') {
+      const gw = panelWidget(await config(), q.get('widget'), 'game-mode');
+      if (!gw) return json({ found: false, on: false, closed: [], canControl: false });
+      const canControl = gw.options?.allowControl === true;
+      if (method === 'POST') {
+        if (!canControl) return json({ error: 'off', code: 'off' }, 400);
+        demoGameMode = q.get('on') === 'true' ? { on: true, since: now() } : { on: false, since: null };
+      }
+      return json({ found: true, on: demoGameMode.on, since: demoGameMode.since, canControl,
+        closed: demoGameMode.on ? ['Docker Desktop', 'ollama'] : [], plan: demoGameMode.on ? 'High performance' : null });
+    }
+    if (path === '/api/pinghosts') {
+      const gw = panelWidget(await config(), q.get('widget'), 'ping-monitor');
+      if (!gw) return json({ found: false, intervalSec: 2, hosts: [] });
+      const hosts = (gw.options?.hosts || ['Cloudflare=1.1.1.1', 'Google=8.8.8.8']).slice(0, 6).map((line, i) => {
+        const [name, host] = line.includes('=') ? line.split('=') : [line, line];
+        const base = 12 + i * 18, t = now() / 2000;
+        const history = Array.from({ length: 60 }, (_, k) => (k % 23 === 7 && i ? null : Math.round(base + 4 * Math.sin((t + k) / 3) + (k % 5))));
+        const ok = history.filter((v) => v != null);
+        return { name, host, ms: history[59], avg: Math.round(ok.reduce((a, b) => a + b, 0) / ok.length), min: Math.min(...ok), max: Math.max(...ok),
+          jitter: 2.4 + i, loss: Math.round(1000 * (60 - ok.length) / 60) / 10, samples: 60, history };
+      });
+      return json({ found: true, intervalSec: 2, hosts });
+    }
+    if (path === '/api/frames') {
+      if (!panelWidget(await config(), q.get('widget'), 'game-fps')) return json({ found: false, state: 'idle', history: [] });
+      const fps = 138 + Math.round(8 * Math.sin(now() / 1500));
+      return json({ found: true, state: 'ready', game: 'Hades II', fps, low1: 96, frameMs: Math.round(10000 / fps) / 10,
+        history: Array.from({ length: 60 }, (_, k) => 138 + Math.round(8 * Math.sin((now() / 1000 - 60 + k) / 1.5))) });
+    }
     // timed lyrics for the first made-up song, plain ones for the second, none for the third (LRCLIB is not asked)
     if (path === '/api/lyrics') {
       // the asking widget's own lookup option, like the agent (PanelWidgets.Find): another widget's does not count
@@ -1006,6 +1054,7 @@
     if (/\/api\/(art|controls\/radio-logo)|^https:\/\/i\.scdn\.co\/image\/demo\d+$/.test(src)) img.src = ART;
     else if (/\/api\/apps\/icon/.test(src)) img.src = appIcon(new URL(src, location.href).searchParams.get('id'));
     else if (/\/api\/steam\/cover/.test(src)) img.src = gameCover(new URL(src, location.href).searchParams.get('id'));
+    else if (/\/api\/games\/icon/.test(src)) img.src = gameCover(String(new URL(src, location.href).searchParams.get('id')).replace(/^steam:/, ''));
   };
   new MutationObserver((list) => {
     for (const m of list) {

@@ -1884,3 +1884,31 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .ly-note[hidden] { display: none; }
 .w-lyrics:not(.timed):not(.plain) .ly-note { margin: auto; }
 .ly-credit { position: absolute; right: 10px; top: 9px; font-size: 9px; letter-spacing: .1em; color: var(--dim); }
+
+/* this fork's gaming widgets (widgets/gaming.js) */
+.w-game-launcher { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
+.w-game-launcher .gl-icon { background: var(--card-hi); }
+.w-game-launcher .gl-icon img { object-fit: contain; padding: 18%; }
+.w-game-mode { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.w-game-mode .gm-btn { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card-hi);
+  color: var(--text); font: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.w-game-mode .gm-state { font-size: clamp(18px, 14cqmin, 48px); font-weight: 800; letter-spacing: .06em; }
+.w-game-mode.gm-on .gm-btn { background: rgba(34, 197, 94, .18); border-color: rgba(34, 197, 94, .6); color: #4ade80; }
+.w-game-mode .gm-detail { color: var(--muted); font-size: 12px; line-height: 1.3; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.w-ping-monitor { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
+.w-ping-monitor .pm-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.w-ping-monitor .pm-row { flex: 1; min-height: 34px; display: flex; flex-direction: column; gap: 2px; }
+.w-ping-monitor .pm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.w-ping-monitor .pm-name { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-ping-monitor .pm-ms { font-size: 16px; font-variant-numeric: tabular-nums; }
+.w-ping-monitor .pm-spark { flex: 1; min-height: 10px; width: 100%; }
+.w-ping-monitor .pm-figs { display: flex; gap: 10px; color: var(--dim); font-size: 11px; }
+.w-ping-monitor .pm-loss.bad { color: #f87171; }
+.w-game-fps { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
+.w-game-fps .gf-game { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-game-fps .gf-big { display: flex; align-items: baseline; gap: 6px; }
+.w-game-fps .gf-big b { font-size: clamp(28px, 22cqmin, 72px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.w-game-fps .gf-big .empty { font-size: 12px; text-align: left; }
+.w-game-fps .gf-figs { display: flex; gap: 12px; color: var(--muted); font-size: 12px; }
+.w-game-fps .gf-spark { flex: 1; min-height: 12px; width: 100%; }

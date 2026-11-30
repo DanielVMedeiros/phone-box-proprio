@@ -57,7 +57,7 @@ Windows, Linux and macOS. No root, PhoneBox account or cloud service required.</
 <sub>Example layouts with demo data.</sub></p>
 
 PhoneBox pairs a full-screen **Android app** with a small **desktop agent**. Build your panel in a browser-based
-visual editor: **136 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
+visual editor: **140 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
 their own layouts, or switch one phone between paired computers.
 
 ## About this fork
@@ -67,6 +67,9 @@ This repository keeps the original PhoneBox history and adds its own changes on 
 - **Only the active language is loaded.** The panel and the settings page used to load every translation (about
   5 MB of JavaScript) on each start; they now load English plus the language in use, and fetch another one only
   when you switch to it.
+- **Gaming widgets.** A game launcher for Steam, Epic, Riot and your own games; a one-tap Game mode that closes
+  apps and switches the power plan; Connection quality (ping, jitter, loss); and Game performance (FPS, 1% low and
+  frame time through Intel's PresentMon).
 - **A custom colour theme.** Settings › Display › Theme › Custom picks the panel's background, widget, text and
   border colours, with a live preview.
 

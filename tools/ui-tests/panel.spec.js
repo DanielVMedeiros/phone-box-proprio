@@ -464,11 +464,44 @@ test('the settings page loads and its sections open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/settings/#pages');
   await expect(page.locator('#pageTabs .ptab')).not.toHaveCount(0);
-  for (const section of ['Shortcuts', 'Rules', 'Webhooks', 'General', 'Advanced', 'Pages']) {
+  for (const section of ['Shortcuts', 'Rules', 'Integrations', 'Phone & display', 'Webhooks', 'Advanced', 'Pages']) {
     await page.locator('#nav a', { hasText: section }).click();
     await expect(page.locator('section.on h2')).toHaveText(section);
   }
   expect(errors).toEqual([]);
+});
+
+test('General splits into Integrations and Phone & display, and #general still shows every card', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/settings/#integrations');
+  const visible = (key) => page.locator(`#general > .card:has(> h3[data-i18n="${key}"])`);
+  await expect(visible('s.steam.title')).toBeVisible();
+  await expect(visible('s.kiosk.title')).toBeHidden();
+  await page.locator('#nav a[href="#phone"]').click();
+  await expect(visible('s.kiosk.title')).toBeVisible();
+  await expect(visible('s.steam.title')).toBeHidden();
+  await expect(page.locator('#appearanceSettings')).toBeVisible();
+  await page.goto('/settings/#general');
+  await expect(visible('s.steam.title')).toBeVisible();
+  await expect(visible('s.kiosk.title')).toBeVisible();
+});
+
+test('the theme button cycles system, light and dark and is remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/settings/#pages');
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await bg();
+  await page.locator('#themeBtn').click(); // system -> light
+  await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'light');
+  await page.locator('#themeBtn').click(); // light -> dark
+  await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark');
+  expect(await bg()).not.toBe(light);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'dark');
+  await expect(page.locator('#themeBtn')).toHaveAttribute('title', 'Theme: dark');
+  await page.locator('#themeBtn').click(); // dark -> system
+  await expect(page.locator('html')).not.toHaveAttribute('data-ui-theme', /./);
 });
 
 test('pairing over Wi-Fi shows both QR codes and cancels the code when closed', async ({ page }) => {

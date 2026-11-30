@@ -261,6 +261,47 @@ public sealed class ProcessMonitor(ILogger<ProcessMonitor> log, SessionMonitor s
             list.OrderByDescending(i => i.Cpu).ThenByDescending(i => i.MemMb).ToList());
     }
 
+    /// <summary>
+    /// For the Game mode widget: asks every unprotected process with this name in this session to close (its main
+    /// window's close, as when you click X), waits up to <paramref name="wait"/>, then terminates what is left, as
+    /// <see cref="Kill"/> does. Returns how many were running and the executable, so the app can be started again.
+    /// </summary>
+    public (int Found, string? Exe, string? Error) Close(string name, TimeSpan wait)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return (0, null, "no name given");
+        if (Protected.Contains(name)) return (0, null, $"{name} is protected and cannot be closed");
+        string? exe = null;
+        var found = 0;
+        foreach (var p in ProcessesNamed(name))
+        {
+            using (p)
+            {
+#if !WINDOWS
+                var resolved = MacDisplayName(p) ?? "";
+#else
+                var resolved = p.ProcessName;
+#endif
+                if (p.Id == 0 || p.Id == _selfPid || Protected.Contains(resolved) || !Mine(p)) continue;
+                found++;
+                try { exe ??= p.MainModule?.FileName; } catch { }
+                try { p.CloseMainWindow(); } catch { }
+            }
+        }
+        if (found == 0) return (0, null, null);
+        var until = Environment.TickCount64 + (long)wait.TotalMilliseconds;
+        bool StillRunning()
+        {
+            var list = ProcessesNamed(name).ToList();
+            try { return list.Any(Mine); }
+            finally { list.ForEach(p => p.Dispose()); }
+        }
+        while (Environment.TickCount64 < until && StillRunning()) Thread.Sleep(250);
+        // an app with no window (a tray app, a background service) did not hear the close: end it
+        var left = Kill(name);
+        log.LogInformation("game mode closed {Name}: {Found} running, {Killed} had to be terminated", name, found, left.Killed);
+        return (found, exe, left.Killed == 0 && left.Failed > 0 ? left.Error : null);
+    }
+
     /// <summary>Terminates every unprotected process with this name in the current user session.</summary>
     public KillResult Kill(string name)
     {
