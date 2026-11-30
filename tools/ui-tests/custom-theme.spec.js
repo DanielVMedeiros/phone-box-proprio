@@ -60,5 +60,5 @@ test('the panel paints itself with the custom colours, and a built-in theme take
   });
   await page.reload();
   await expect(body).toHaveAttribute('data-theme', 'default');
-  await expect(body).toHaveCSS('background-color', 'rgb(6, 8, 11)');
+  await expect(body).toHaveCSS('background-color', 'rgb(7, 9, 12)'); // the default theme's background (#07090c, this fork's look)
 });

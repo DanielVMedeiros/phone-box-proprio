@@ -225,7 +225,7 @@ Optional Wi-Fi uses HTTPS on port 8766 with a pinned certificate and a paired ke
 stay local. The phone requests configured actions by ID; commands and integration credentials stay on the computer.
 
 PhoneBox has no telemetry, analytics or accounts of its own. Optional widgets and integrations contact external
-services for weather, quotas, GitHub and other data, and the agent checks GitHub for updates.
+services for weather, quotas, GitHub and other data. This fork's agent never checks GitHub for updates.
 Supported public feeds can fall back through the agent over USB when the phone has no internet.
 The [privacy policy](PRIVACY.md) lists outbound connections and how to disable them.
 Read the [security details](docs/GUIDE.md#security--privacy). To report a vulnerability, follow [SECURITY.md](SECURITY.md).

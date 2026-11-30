@@ -583,6 +583,16 @@ h2 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
 #general > .view-lead, #general > .view-tools { display: none; }
 #general[data-view="integrations"] > .view-tools.for-integrations, #general[data-view="phone"] > .view-tools.for-phone { display: flex; }
 #general > .card.sub-off, #general > .card.search-off { display: none !important; }
+/* Phone & display: settings on the left, the live panel preview on the right */
+#general[data-view="phone"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 24px; align-items: start; }
+#general[data-view="phone"] > :not(.card):not(.phone-preview) { grid-column: 1 / -1; }
+#general[data-view="phone"] > .card { grid-column: 1; }
+#general[data-view="phone"] > .phone-preview { display: block !important; grid-column: 2; grid-row: 4 / span 40; position: sticky; top: 76px; margin: 0; }
+.phone-preview .row { justify-content: space-between; gap: 10px; flex-wrap: nowrap; margin-bottom: 10px; }
+.phone-preview b { font-size: 13px; font-weight: 600; }
+.phone-preview select { max-width: 55%; }
+.phone-preview .preview { border-radius: 12px; border: 8px solid #0b0d10; box-sizing: content-box; }
+@media (max-width: 1200px) { #general[data-view="phone"] { display: block; } #general[data-view="phone"] > .phone-preview { display: none !important; } }
 .view-tools { margin: 0 0 16px; gap: 10px; align-items: center; flex-wrap: wrap; }
 .view-tools input[type=search] { width: min(360px, 100%); }
 .view-tools .hint { margin: 0; color: var(--muted); }
@@ -592,6 +602,8 @@ h2 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
 .sub-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
 #general[data-view="integrations"] > .view-lead.for-integrations, #general[data-view="phone"] > .view-lead.for-phone { display: block; }
 input[type=range] { accent-color: var(--accent); }
+.key-record { margin-top: 6px; align-self: flex-start; }
+.key-record.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .deck { max-width: 880px; } /* keys keep a phone-like size on a wide window */
 section { scroll-margin-top: 76px; }
 
@@ -632,6 +644,37 @@ section { scroll-margin-top: 76px; }
 #shortcuts > .editor .grid2 { grid-template-columns: minmax(0, 1fr); }
 #shortcuts > .editor :is(input[type=text], input[type=number], select, textarea) { max-width: 100%; }
 #shortcuts > .editor { overflow-x: hidden; }
+
+/* rules: the weekday chips read as on / off without a tinted grey */
+.rule .day { border-color: var(--line-2); color: var(--text-2); background: var(--panel); }
+.rule .day.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* templates dialog: the blank page keeps the same shape as the others */
+.mini.empty-mini { grid-template: 1fr / 1fr; place-items: center; }
+.tpl { background: var(--panel); }
+.tpl:hover { border-color: var(--muted); }
+
+/* Integrations reads as a list: each card shows its title until it is opened (or matches the search) */
+#general[data-view="integrations"] > .card[data-group="integrations"] { padding: 0 20px; }
+#general[data-view="integrations"] > .card[data-group="integrations"]:is(.open, .found) { padding-bottom: 18px; }
+#general[data-view="integrations"] > .card[data-group="integrations"] > h3 { margin: 0 -20px; padding: 16px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; border-radius: 12px; }
+#general[data-view="integrations"] > .card[data-group="integrations"] > h3:hover { background: var(--panel-2); }
+#general[data-view="integrations"] > .card[data-group="integrations"] > h3::after { content: ""; margin-inline-start: auto; width: 16px; height: 16px; flex: none; background: var(--muted); transition: transform .15s var(--ease);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+#general[data-view="integrations"] > .card[data-group="integrations"]:is(.open, .found) > h3::after { transform: rotate(180deg); }
+#general[data-view="integrations"] > .card[data-group="integrations"]:is(.open, .found) > h3 { border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+#general[data-view="integrations"] > .card[data-group="integrations"]:not(.open):not(.found) > :not(h3):not(.int-status) { display: none !important; }
+#general > .card { position: relative; }
+.int-status { display: none; }
+#general[data-view="integrations"] .int-status { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 18px; right: 56px; font-size: 12px; color: var(--muted); pointer-events: none; }
+#general[data-view="integrations"] .int-status.on { color: var(--text); }
+#general[data-view="integrations"] .int-status.on::before { content: ""; width: 12px; height: 12px; background: var(--ok);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+[dir="rtl"] #general[data-view="integrations"] .int-status { right: auto; left: 56px; }
+#general[data-view="integrations"] > .card[data-group="integrations"]:is(.open, .found) > h3 + * { margin-top: 16px; }
+#general[data-view="integrations"] > .card[data-group="integrations"] { margin-bottom: 8px; }
 @media (max-width: 1200px) { #shortcuts.on { display: block; } #shortcuts > .editor { position: static; max-height: none; } } /* a #hash jump keeps the section title clear of the sticky header */
 
 @media (max-width: 800px) {
@@ -651,7 +694,6 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
   <img src="/favicon.ico" alt="" width="28" height="28">
   <h1>PhoneBox</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
-  <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
   <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language" style="padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12.5px;max-width:160px"></select>
   <button class="btn" id="themeBtn" type="button" data-i18n-title="s.theme.system" title="Theme: follow the system" aria-label="Theme: follow the system" style="width:36px;padding:0;display:inline-grid;place-items:center"></button>
@@ -743,6 +785,11 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
         <button type="button" role="tab" data-sub="night" data-i18n="s.phoneTabs.night">Night &amp; OLED</button>
         <button type="button" role="tab" data-sub="power" data-i18n="s.phoneTabs.power">Power &amp; kiosk</button>
       </div>
+      <aside class="view-tools for-phone phone-preview" id="phonePreview" aria-labelledby="phonePreviewTitle">
+        <div class="row"><b id="phonePreviewTitle" data-i18n="s.phonePreview.title">Preview on the phone</b>
+          <select id="phonePreviewPage" data-i18n-title="s.appearance.previewPage" title="Page"></select></div>
+        <div class="preview" id="phonePreviewBox"></div>
+      </aside>
       <div class="view-tools for-integrations">
         <input type="search" id="integrationSearch" data-i18n-placeholder="s.integrations.search" placeholder="Search integrations…" aria-label="Search integrations…" autocomplete="off">
         <p class="hint" id="integrationNone" data-i18n="s.integrations.none" hidden>Nothing matches.</p>
@@ -1147,7 +1194,7 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
         <h3 data-i18n="s.conn.title">Phone connection</h3>
         <div class="grid2">
           <div class="field"><label data-i18n="s.conn.phoneToUse">Phone to use</label><select id="serial"></select><span class="hint" data-i18n="s.conn.phoneToUseHint">If several Android devices are connected, choose which one runs the panel.</span>
-            <div class="row" id="appMissing" hidden style="margin-top:8px"><button class="btn primary sm" id="installApp" data-i18n="s.conn.installApp">Install the phone app</button><span class="hint" id="appMissingText"></span></div></div>
+            <div class="row" id="appMissing" hidden style="margin-top:8px"><span class="hint" id="appMissingText"></span></div></div>
           <div class="field"><label data-i18n="s.conn.adbPath">Path to adb.exe (empty = auto-detect)</label><input type="text" data-bind="adbPath" placeholder="auto-detected"><span class="hint" id="adbFound"></span></div>
         </div>
         <div class="field">
@@ -1180,13 +1227,6 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
           <div class="field"><label data-i18n="s.wifi.addresses">Addresses offered to the phone</label><div id="lanHosts" class="hint">—</div></div>
         </div>
         <div class="row"><button class="btn primary" id="lanPair" data-i18n="s.wifi.pair">Pair a phone over Wi-Fi</button><button class="btn" id="lanRegen" data-i18n="s.wifi.newKey">New key (unpair phones)</button><span class="hint" id="lanStatus"></span></div>
-      </div>
-      <div class="card">
-        <h3 data-i18n="s.updates.title">Updates</h3>
-        <p class="hint" id="updForkOff" style="margin:0 0 8px" data-i18n="s.updates.forkOff">Automatic updates are off in this version: the releases on GitHub belong to the original project, and installing one would replace your changes. Check now still shows whether the original has a new release.</p>
-        <p class="hint" style="margin:0 0 12px"><span data-i18n="s.upd.checksBefore">Checks</span> <span id="updRepo"></span> <span data-i18n="s.upd.checksAfter">on GitHub every 6 hours. The phone app is installed over USB without a prompt on the phone; the agent replaces its own files and restarts.</span></p>
-        <dl id="updInfo"></dl>
-        <div class="row" style="margin-top:12px"><button class="btn" id="updCheck" data-i18n="s.updates.check">Check now</button><button class="btn primary" id="updApply" hidden data-i18n="s.updates.apply">Update now</button><span class="hint" id="updState"></span></div>
       </div>
     </section>
 
@@ -1509,6 +1549,8 @@ function changed() {
   $('hdr').classList.toggle('is-dirty', dirty);
   $('json').value = JSON.stringify(cfg, null, 2);
   queuePreview();
+  // the integration badges and the phone preview's page list follow what the form now holds
+  if ($('general').dataset.view) { filterGeneralCards(); showPhonePreview(); }
 }
 
 // ---------------------------------------------------------------- pages: visual layout editor
@@ -1818,6 +1860,8 @@ function sendPreview() {
     previewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: selPage }, location.origin);
   if (appearancePreviewFrame && appearancePreviewReady)
     appearancePreviewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: Number($('appearancePreviewPage')?.value || 0) }, location.origin);
+  if (phonePreviewFrame && phonePreviewReady && $('general').dataset.view === 'phone')
+    phonePreviewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: Number($('phonePreviewPage').value || 0) }, location.origin);
 }
 function queuePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 120); }
 
@@ -1825,6 +1869,7 @@ window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.data?.type !== 'phonebox-preview-ready') return;
   if (e.source === previewFrame?.contentWindow) previewReady = true;
   if (e.source === appearancePreviewFrame?.contentWindow) appearancePreviewReady = true;
+  if (e.source === phonePreviewFrame?.contentWindow) phonePreviewReady = true;
   sendPreview();
 });
 for (const b of $('stageSeg').children) b.onclick = () => setStage(b.dataset.v);
@@ -2757,17 +2802,6 @@ function renderCalendars() {
     h('input', { type: 'color', value: c.color || CAL_COLORS[i % CAL_COLORS.length], title: 'Colour', oninput: (e) => { c.color = e.target.value; changed(); } }),
     h('button', { class: 'btn sm danger', onclick: () => { cfg.calendars.splice(i, 1); renderCalendars(); changed(); } }, t('s.js.remove')))));
 }
-$('installApp').onclick = async () => {
-  $('installApp').disabled = true;
-  $('appMissingText').textContent = tc('downloading and installing… (allow it on the phone if it asks)');
-  try {
-    const r = await fetch('/api/phone/install', { method: 'POST' });
-    const j = await r.json().catch(() => ({}));
-    $('appMissingText').textContent = r.ok ? tc('Installed — the panel opens in a few seconds') : (j.error || tc('Could not install it'));
-  } catch (_) { $('appMissingText').textContent = 'Could not install it'; }
-  $('installApp').disabled = false;
-  setTimeout(loadInfo, 4000);
-};
 // Photo frame: show the fields of the chosen source; the Immich album list is only fetched on request
 let immichAlbums = [];   // the last list the agent sent; the chosen album is shown against it, also after Apply JSON or Revert
 let immichFor = '';      // the address and key that list was loaded with (compared in memory, never put in the page)
@@ -3551,6 +3585,49 @@ function customIconField(s) {
     h('span', { class: 'hint' }, t('s.k.customIconHint')));
 }
 
+// "Record keys" under the Keys field: the next key pressed with its modifiers is written in the agent's names
+// (KeySender.cs). Physical key codes, so the keyboard layout does not matter. Esc alone cancels.
+const KEY_CODES = { Enter: 'enter', NumpadEnter: 'numpadenter', Tab: 'tab', Space: 'space', Backspace: 'backspace', Delete: 'delete',
+  Insert: 'insert', Home: 'home', End: 'end', PageUp: 'pageup', PageDown: 'pagedown', ArrowUp: 'up', ArrowDown: 'down',
+  ArrowLeft: 'left', ArrowRight: 'right', PrintScreen: 'printscreen', Minus: 'minus', Equal: 'equals', Comma: 'comma',
+  Period: 'period', Slash: 'slash', Semicolon: 'semicolon', BracketLeft: 'bracketleft', BracketRight: 'bracketright',
+  NumpadMultiply: 'numpadmultiply', NumpadAdd: 'numpadadd', NumpadSubtract: 'numpadsubtract', NumpadDecimal: 'numpaddecimal',
+  NumpadDivide: 'numpaddivide', MediaPlayPause: 'playpause', MediaTrackNext: 'nexttrack', MediaTrackPrevious: 'prevtrack',
+  AudioVolumeMute: 'mute', AudioVolumeUp: 'volumeup', AudioVolumeDown: 'volumedown' };
+function keyName(code) {
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
+  if (/^Digit\d$/.test(code)) return code.slice(5);
+  if (/^Numpad\d$/.test(code)) return 'numpad' + code.slice(6);
+  if (/^F([1-9]|1\d|2[0-4])$/.test(code)) return code.toLowerCase();
+  return KEY_CODES[code] || null;
+}
+const MODIFIER_CODES = ['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'];
+function keyRecorder(field) {
+  const input = field.querySelector('input');
+  if (!input) return field;
+  const btn = h('button', { type: 'button', class: 'btn sm key-record' }, t('s.k.recordKeys'));
+  let stop = null;
+  btn.onclick = () => {
+    if (stop) { stop(); return; }
+    btn.classList.add('on'); btn.textContent = t('s.k.recordingKeys');
+    const onKey = (e) => {
+      if (MODIFIER_CODES.includes(e.code)) return; // wait for the key the modifiers go with
+      e.preventDefault(); e.stopPropagation();
+      const mods = e.ctrlKey || e.shiftKey || e.altKey || e.metaKey;
+      if (e.code === 'Escape' && !mods) { stop(); return; }
+      const key = e.code === 'Escape' ? 'esc' : keyName(e.code);
+      if (!key) return; // a key the agent cannot press: keep listening
+      input.value = [e.ctrlKey && 'ctrl', e.shiftKey && 'shift', e.altKey && 'alt', e.metaKey && 'win', key].filter(Boolean).join('+');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      stop();
+    };
+    stop = () => { window.removeEventListener('keydown', onKey, true); btn.classList.remove('on'); btn.textContent = t('s.k.recordKeys'); stop = null; };
+    window.addEventListener('keydown', onKey, true);
+  };
+  input.after(btn);
+  return field;
+}
+
 // What a key does: run a program, press keys, type text or run a macro; plus the on / off (toggle) options.
 const KINDS = () => ({ run: t('s.k.runProgram'), keys: t('s.k.pressKeys'), text: t('s.k.typeText'), macro: t('s.k.runMacro'), cycle: t('s.k.cycle') });
 const kindOf = (s) => (s.cmd === 'builtin:keys' ? 'keys' : s.cmd === 'builtin:text' ? 'text' : s.cmd === 'builtin:macro' ? 'macro' : s.cmd === 'builtin:cycle' ? 'cycle' : 'run');
@@ -3574,7 +3651,7 @@ function actionFields(s, upd, text, cmdIn, preset) {
       text('args', t('s.k.arguments'), osName === 'windows' ? t('s.k.argsPlaceholderWindows') : t('s.k.argsPlaceholderUnix')),
       text('cwd', t('s.k.workingFolder'), t('s.k.optional')));
   } else if (kind === 'keys') {
-    fields.push(text('args', t('s.k.keys'), 'e.g. ctrl+shift+m', tc('Combine with +, several in a row with commas. Ctrl, Shift, Alt, Win (Cmd on a Mac), letters, digits, F1–F24, enter, tab, esc, space, arrows, home, end, pageup, pagedown, delete, numpad0–numpad9, numpadenter, numpadadd, numpadsubtract, numpadmultiply, numpaddivide, numpaddecimal, playpause, next, prev, mute, volumeup, volumedown.')));
+    fields.push(keyRecorder(text('args', t('s.k.keys'), 'e.g. ctrl+shift+m', tc('Combine with +, several in a row with commas. Ctrl, Shift, Alt, Win (Cmd on a Mac), letters, digits, F1–F24, enter, tab, esc, space, arrows, home, end, pageup, pagedown, delete, numpad0–numpad9, numpadenter, numpadadd, numpadsubtract, numpadmultiply, numpaddivide, numpaddecimal, playpause, next, prev, mute, volumeup, volumedown.'))));
   } else if (kind === 'text') {
     fields.push(h('div', { class: 'field' }, h('label', {}, t('s.k.textToType')), area(s.args || '', tc('Typed into whatever window has the focus'), 3, (e) => upd('args', e.target.value, false)),
       h('span', { class: 'hint' }, t('s.k.textHint')), h('span', { class: 'hint' }, t('s.k.clipboardWarn'))));
@@ -3968,6 +4045,22 @@ function renderControlSettings() {
 }
 
 let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
+// Phone & display keeps a live preview of the panel beside its settings; the frame loads the first time the view opens
+let phonePreviewFrame = null, phonePreviewReady = false;
+function showPhonePreview() {
+  if (!cfg || $('general').dataset.view !== 'phone' || getComputedStyle($('phonePreview')).display === 'none') return;
+  const sel = $('phonePreviewPage'), keep = sel.value;
+  sel.replaceChildren(...(cfg.pages || []).map((p, index) => p.enabled !== false ? h('option', { value: index }, p.title || '') : null).filter(Boolean));
+  if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  if (!phonePreviewFrame) {
+    phonePreviewFrame = h('iframe', { src: '../panel/?preview=1', title: t('s.phonePreview.title') });
+    $('phonePreviewBox').append(phonePreviewFrame);
+    const fit = () => fitPreviewFrame($('phonePreviewBox'), phonePreviewFrame, previewViewport(EDITOR_SCREENS.phone));
+    new ResizeObserver(fit).observe($('phonePreviewBox'));
+    fit();
+  }
+  queuePreview();
+}
 
 function appearanceEditor(owner, parents, label, widget = false) {
   const root = h('details', { 'aria-label': label, class: 'appearance-editor', style: { marginTop: '12px' } });
@@ -4102,6 +4195,7 @@ function applyLanguageUi(langPref) {
   I18n.applyDom();
   showUiTheme();
   $('integrationSearch').setAttribute('aria-label', t('s.integrations.search'));
+  if ($('general').dataset.view) filterGeneralCards();
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
   if ($('advancedVersionLabel')) $('advancedVersionLabel').textContent = tc('Version');
@@ -4288,7 +4382,6 @@ async function loadInfo() {
     lanInfo = lan;
     renderLanStatus();
     $('restartBtn').hidden = !lan.restartNeeded;
-    renderUpdate(await (await fetch('/api/update')).json());
     renderWebhooks(lan);
     const [claudeHook, codexHook, cursorHook, workbuddyHook] = await Promise.all([
       fetch('/api/claude/hook').then((r) => r.json()),
@@ -4321,7 +4414,7 @@ async function loadInfo() {
 // The form reads every section it binds and renders, so a config without one — an older export, or a
 // hand-trimmed paste in Apply JSON — gets the same defaults a fresh load does before anything renders.
 function fillDefaults() {
-  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.display.customTheme = { ...CUSTOM_THEME_DEFAULTS, ...cfg.display.customTheme }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: false, repo: 'ersinkoc/phonebox' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
+  cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.display.customTheme = { ...CUSTOM_THEME_DEFAULTS, ...cfg.display.customTheme }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: false, repo: 'DanielVMedeiros/phone-box-proprio' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
   cfg.codexBar ??= { providers: ['claude', 'codex', 'antigravity', 'grok'], rotate: true, pageSize: 2, rotateInterval: 8 };
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
@@ -4406,44 +4499,6 @@ $('openPhone').onclick = async () => {
   } else toast(t('s.js.openingPanel'));
 };
 $('cityBtn').onclick = searchCity;
-function renderUpdate(u) {
-  const s = u.status;
-  $('updRepo').textContent = cfg.updates?.repo || 'ersinkoc/phonebox';
-  const line = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
-  $('updInfo').replaceChildren(
-    ...line(t('s.adv.agent'), s.agentVersion + (s.agentUpdate ? ` → ${s.latest}` : ' ' + t('s.adv.upToDate')) + (u.installed ? '' : ' · ' + t('s.adv.notInstalledCopy'))),
-    ...line(t('s.adv.phoneApp'), s.appVersion ? s.appVersion + (s.appUpdate ? ` → ${s.latest} ` + t('s.adv.needsUsb') : ' ' + t('s.adv.upToDate')) : t('s.adv.notSeenYet')),
-    ...line(t('s.adv.latestRelease'), s.latest ? s.latest : '—'),
-    ...line(t('s.adv.lastCheck'), s.lastCheck ? new Date(s.lastCheck).toLocaleString() : t('s.adv.notYet')));
-  // a copy outside the installed folder never updates itself (the line above says so): no button that does nothing (#497)
-  const agentUpdate = s.agentUpdate && u.installed;
-  $('updApply').hidden = !(agentUpdate || s.appUpdate);
-  // the same update, in the header: it is the one thing on this page that changes the agent itself
-  const top = $('updTop'), busy = !!s.state && s.state !== 'idle' && s.state !== 'checking';
-  top.hidden = !(agentUpdate || s.appUpdate);
-  top.disabled = busy;
-  const label = busy ? t('s.updTop.busy') : t('s.updTop', { v: s.latest });
-  top.replaceChildren(icon('download', 'm'), h('span', { class: 'lbl' }, label));
-  top.setAttribute('aria-label', label);
-  top.title = [agentUpdate && `${t('s.adv.agent')}: ${s.agentVersion} → ${s.latest}`,
-    s.appUpdate && `${t('s.adv.phoneApp')}: ${s.appVersion} → ${s.latest}`].filter(Boolean).join('\n');
-  $('updState').textContent = s.error ? s.error : s.state !== 'idle' ? s.state + '…' : '';
-}
-$('updCheck').onclick = async () => {
-  $('updState').textContent = 'checking…';
-  await fetch('/api/update/check', { method: 'POST' });
-  loadInfo();
-};
-$('updTop').onclick = () => {
-  // the agent restarts when it updates: unsaved changes would be lost
-  if (!$('save').disabled) { toast(t('s.js.saveFirst'), true); return; }
-  $('updApply').onclick();
-};
-$('updApply').onclick = async () => {
-  await fetch('/api/update/apply', { method: 'POST' });
-  toast(t('s.js.updating'));
-  setTimeout(loadInfo, 3000);
-};
 $('lanRegen').onclick = () => {
   cfg.lan = { ...(cfg.lan || {}), token: '' };
   changed();
@@ -4578,7 +4633,7 @@ window.addEventListener('resize', fitLeads);
 // Integrations and Phone & display are two views of the General section (#general itself still shows every card).
 // Each card goes to one of them by its heading, so a card added later lands in Integrations until it is listed here.
 const PHONE_CARDS = new Set(['s.phoneMic.title', 's.night.title', 's.display.title', 's.oled.title', 's.pageSwitch.title', 's.kiosk.title',
-  's.battery.title', 's.bridge.title', 's.conn.title', 's.phones.title', 's.wifi.title', 's.updates.title']);
+  's.battery.title', 's.bridge.title', 's.conn.title', 's.phones.title', 's.wifi.title']);
 const GENERAL_VIEWS = { integrations: 's.nav.integrations', phone: 's.nav.phone' };
 // Phone & display has four tabs; a phone card not listed here goes to Devices
 const PHONE_TABS = { 's.display.title': 'screen', 's.night.title': 'night', 's.oled.title': 'night', 's.pageSwitch.title': 'night',
@@ -4591,6 +4646,22 @@ function groupGeneralCards() {
     if (card.dataset.group === 'phone') card.dataset.sub = card.id === 'appearanceSettings' ? 'screen' : PHONE_TABS[key] || 'devices';
   });
 }
+// Integrations shows whether each one is in use: a filled-in field, a listed item (calendar, camera, feed…) or a
+// ticked option counts. It cannot tell whether a key is valid, so it never claims more than that.
+function integrationInUse(card) {
+  if (card.querySelector('.cal-row, .console-row, .ha-row, .cdir-row')) return true;
+  if ([...card.querySelectorAll('input:is([type=text], [type=password], [type=url], :not([type])):not([type=search]), textarea')]
+    .some((i) => i.value.trim() && i.id !== 'citySearch')) return true;
+  return !!card.querySelector('input[type=checkbox]:checked');
+}
+function showIntegrationStatus(card) {
+  if (card.id === 'controlSettings') return;
+  let badge = card.querySelector(':scope > .int-status');
+  if (!badge) { badge = h('span', { class: 'int-status' }); card.querySelector(':scope > h3')?.after(badge); }
+  const on = integrationInUse(card);
+  badge.classList.toggle('on', on);
+  badge.textContent = t(on ? 's.integrations.on' : 's.integrations.off');
+}
 // the phone tab and the integration search only act inside their own view; #general shows every card
 function filterGeneralCards() {
   const view = $('general').dataset.view;
@@ -4598,8 +4669,18 @@ function filterGeneralCards() {
   let shown = 0;
   document.querySelectorAll('#general > .card').forEach((card) => {
     card.classList.toggle('sub-off', view === 'phone' && card.dataset.sub !== phoneTab);
-    const miss = view === 'integrations' && card.dataset.group === 'integrations' && !!q && !card.textContent.toLowerCase().includes(q);
+    if (view === 'integrations' && card.dataset.group === 'integrations') showIntegrationStatus(card);
+    const text = card.textContent.replace(card.querySelector(':scope > .int-status')?.textContent || '', '');
+    const miss = view === 'integrations' && card.dataset.group === 'integrations' && !!q && !text.toLowerCase().includes(q);
     card.classList.toggle('search-off', miss);
+    card.classList.toggle('found', !!q && !miss);
+    const head = card.querySelector(':scope > h3');
+    if (head && card.dataset.group === 'integrations') {
+      if (view === 'integrations') {
+        head.tabIndex = 0; head.setAttribute('role', 'button');
+        head.setAttribute('aria-expanded', String(card.classList.contains('open') || card.classList.contains('found')));
+      } else { head.removeAttribute('tabindex'); head.removeAttribute('role'); head.removeAttribute('aria-expanded'); }
+    }
     if (card.dataset.group === 'integrations' && !miss) shown++;
   });
   $('integrationNone').hidden = !(view === 'integrations' && q && !shown);
@@ -4607,6 +4688,23 @@ function filterGeneralCards() {
 }
 document.querySelectorAll('#phoneTabs [data-sub]').forEach((b) => b.addEventListener('click', () => { phoneTab = b.dataset.sub; filterGeneralCards(); }));
 $('integrationSearch').addEventListener('input', filterGeneralCards);
+$('phonePreviewPage').addEventListener('change', queuePreview);
+// in Integrations a card's title opens and closes it (the Control Deck card draws its title later, so listen on the section)
+const toggleIntegration = (e) => {
+  const head = e.target.closest('#general > .card[data-group="integrations"] > h3');
+  if (!head || $('general').dataset.view !== 'integrations') return;
+  if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+  head.parentElement.classList.toggle('open');
+  filterGeneralCards();
+};
+$('general').addEventListener('click', toggleIntegration);
+let statusTimer = 0; // a typed key or a ticked box updates the badge of its card
+for (const ev of ['input', 'change']) $('general').addEventListener(ev, (e) => {
+  const card = e.target.closest?.('#general > .card[data-group="integrations"]');
+  if (!card || $('general').dataset.view !== 'integrations' || e.target.id === 'integrationSearch') return;
+  clearTimeout(statusTimer); statusTimer = setTimeout(() => showIntegrationStatus(card), 150);
+});
+$('general').addEventListener('keydown', toggleIntegration);
 
 // the header's theme button: follow the system, light, dark (kept in this browser only)
 const UI_THEMES = ['system', 'light', 'dark'];
@@ -4639,6 +4737,7 @@ function route() {
   title.dataset.i18n = GENERAL_VIEWS[id] || 's.nav.general';
   title.textContent = t(title.dataset.i18n);
   filterGeneralCards();
+  showPhonePreview();
   if (id === 'webhooks') loadPushed();
   fitLeads();
 }

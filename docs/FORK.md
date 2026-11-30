@@ -99,14 +99,20 @@ aberto da Intel que os fabricantes de placas de vídeo usam para isso.
 3. Abra um jogo: o widget mostra o FPS do jogo que estiver em primeiro plano. O PresentMon só roda enquanto algum
    celular mostra o widget e é encerrado 30 s depois.
 
-### Atualizações automáticas desligadas
+### Sem atualizações
 
-O agente original instala sozinho, a cada 6 horas, as versões publicadas no GitHub do projeto original (o agente e o
-app do celular via USB). Aqui isso ficaria ruim: a versão oficial substituiria as mudanças deste fork. Por isso a
-atualização automática está **sempre desligada**. O agente a desliga ao carregar as configurações, mesmo que um
-arquivo antigo tenha `"updates": { "auto": true }`, e a página de configurações não mostra mais esse botão.
-**Verificar agora** continua mostrando se o original tem versão nova. **Atualizar agora**, se usado, instala a
-versão **oficial**, sem as mudanças daqui.
+O agente original procura, a cada 6 horas, as versões publicadas no GitHub do projeto original e as instala (o agente
+e o app do celular via USB). Aqui isso substituiria as mudanças deste fork, então foi tudo removido:
+
+- o agente **não consulta mais o GitHub** em busca de versões, nem em segundo plano;
+- a página de configurações não tem mais o cartão **Atualizações** (Verificar agora / Atualizar agora) nem o botão
+  de atualização no cabeçalho;
+- o botão **Instalar o app no celular**, que baixava o APK das releases do original, também saiu. Para instalar ou
+  atualizar o app, compile o APK deste repositório e instale com `adb install -r` (veja DEVELOPMENT.md);
+- as rotas `/api/update/check`, `/api/update/apply` e `/api/phone/install` deixaram de existir. `/api/update` só
+  informa as versões instaladas.
+
+Uma configuração antiga com `"updates": { "repo": "ersinkoc/phonebox" }` passa a apontar para este fork ao carregar.
 
 ### Nada publicado ou acionado em nome do projeto original
 
@@ -125,7 +131,7 @@ Arquivos que só faziam sentido no repositório do autor foram removidos ou troc
 
 Continuam apontando para o original, de propósito: o aviso de copyright em `LICENSE` (exigido pela licença MIT), os
 créditos e links da documentação e do changelog, e o nome de pacote `net.oxog.phonebox.*` (um identificador interno,
-que não envia nada ao autor). **Verificar agora**, em Atualizações, consulta as versões do original.
+que não envia nada ao autor).
 
 ## Como acompanhar o projeto original
 

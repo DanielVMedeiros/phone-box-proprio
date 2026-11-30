@@ -103,7 +103,8 @@ W['game-mode'] = {
     const btn = h('button', 'gm-btn');
     btn.type = 'button';
     box.append(h('div', 'w-title', o.title || tp('Game mode')), btn, detail);
-    btn.append(state);
+    // the name inside the button is shown only when the widget is too short for its title
+    btn.append(h('span', 'gm-name', o.title || tp('Game mode')), state);
     const render = () => {
       const on = !!data?.on;
       box.classList.toggle('gm-on', on);
@@ -147,7 +148,10 @@ W['ping-monitor'] = {
     let data = null, failed = false;
     const list = h('div', 'pm-list');
     box.append(h('div', 'w-title', o.title || tp('Connection')), list);
-    const colour = (ms) => (ms == null ? '#ef4444' : ms >= warn ? '#ef4444' : ms >= warn / 2 ? '#f59e0b' : '#22c55e');
+    // a good ping reads in the text colour (its graph in grey); only a slow or lost answer is coloured. Hex, not
+    // var(): the graph is a canvas.
+    const colour = (ms) => (ms == null || ms >= warn ? '#dc3c3d' : ms >= warn / 2 ? '#fbb315' : '#e8ecf1');
+    const lineColour = (ms) => (ms == null || ms >= warn ? '#dc3c3d' : ms >= warn / 2 ? '#fbb315' : '#8b95a3');
     const fmt = (v) => (v == null ? '—' : String(Math.round(v)));
     const row = (s) => {
       const canvas = h('canvas', 'pm-spark');
@@ -161,7 +165,7 @@ W['ping-monitor'] = {
       e.querySelector('.pm-ms').style.color = colour(s.ms);
       // a lost answer is drawn at the top of the graph, so a gap stands out
       const hist = (s.history || []).map((v) => (v == null ? Math.max(warn * 1.5, s.max || 0) : v));
-      requestAnimationFrame(() => sparkLine(canvas, hist, colour(s.avg)));
+      requestAnimationFrame(() => sparkLine(canvas, hist, lineColour(s.avg)));
       return e;
     };
     const render = () => {
@@ -195,7 +199,8 @@ W['game-fps'] = {
     const canvas = h('canvas', 'gf-spark'), sys = h('div', 'chips gf-sys');
     box.append(h('div', 's-head', h('span', 's-label', 'FPS'), game), big, figs, canvas, sys);
     const fmt = (v) => (v == null ? '—' : String(Math.round(v)));
-    const fpsColour = (v) => (v == null ? 'var(--muted)' : v >= 60 ? '#22c55e' : v >= 30 ? '#f59e0b' : '#ef4444');
+    // a smooth game reads in the text colour; only a low frame rate is coloured (amber under 60, red under 30)
+    const fpsColour = (v) => (v == null ? '#8b95a3' : v >= 60 ? '#e8ecf1' : v >= 30 ? '#fbb315' : '#dc3c3d');
     const renderFrames = () => {
       if (!data) {
         big.replaceChildren(h('div', 'empty', failed ? tp('Not available') : tp('Waiting…')));

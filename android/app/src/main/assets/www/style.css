@@ -1912,3 +1912,53 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .w-game-fps .gf-big .empty { font-size: 12px; text-align: left; }
 .w-game-fps .gf-figs { display: flex; gap: 12px; color: var(--muted); font-size: 12px; }
 .w-game-fps .gf-spark { flex: 1; min-height: 12px; width: 100%; }
+
+/* ---------- this fork: the new look (docs/FORK.md) ----------
+   Neutral surfaces, colour only for data and state. The four metric colours are a CVD-checked set (blue, orange,
+   aqua, yellow, run through the dataviz palette validator against the card colour); text keeps the text inks and a
+   small colour chip beside a title carries the series identity. The other themes keep their own surfaces. */
+:root {
+  --bg: #07090c;
+  --card: rgba(150, 175, 210, 0.055);
+  --card-hi: rgba(150, 175, 210, 0.09);
+  --line: rgba(150, 175, 210, 0.11);
+  --text: #e8ecf1;
+  --muted: #8b95a3;
+  --dim: #5e6876;
+  --cpu: #338ced;
+  --gpu: #e76624;
+  --ram: #00a888;
+  --net: #d28e05;
+  --up: #9887ef;
+  --ok: #0aac23;
+  --err: #dc3c3d;
+}
+.w-title { color: var(--muted); font-weight: 600; letter-spacing: .14em; }
+.w[style*="--c"] > .w-title::before, .w[style*="--c"] > * > .w-title::before {
+  content: ""; flex: none; align-self: center; width: 8px; height: 8px; border-radius: 2px; background: var(--c);
+}
+.s-label, .t-label { color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.w[style*="--c"] .t-label::before,
+.w[style*="--c"] .s-label::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+#dots.pagebar .dot.on { color: #07090c; background: #e8ecf1; }
+#dots.pagebar .dot.on .dot-ic svg { color: #07090c; }
+
+/* gaming widgets: the running game and Game mode in ink, like the rest of the panel's selected states */
+.w-game-mode.gm-on .gm-btn { background: #e8ecf1; border-color: #e8ecf1; color: #07090c; }
+.w-game-mode .gm-state { font-weight: 700; letter-spacing: .04em; }
+.w-game-fps .gf-big b { font-weight: 600; }
+.w-game-launcher .sl-initials { font-weight: 600; letter-spacing: .04em; color: #c9d1db; }
+.w-ping-monitor .pm-loss.bad { color: var(--err); }
+.sl-tile.running .sl-cover { border-color: #e8ecf1; box-shadow: 0 0 0 2px rgba(232, 236, 241, .28); }
+.sl-tile.running .sl-status { color: var(--text); }
+.sl-tile.running .sl-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: 50%; background: var(--ok); vertical-align: 1px; }
+/* small gaming widgets drop their extra lines instead of overlapping */
+.w-game-mode .gm-name { display: none; }
+@container (max-height: 110px) {
+  .w-game-mode > .w-title, .w-game-mode .gm-detail { display: none; }
+  .w-game-mode { padding: 6px; }
+  .w-game-mode .gm-btn { justify-content: space-between; padding: 0 14px; }
+  .w-game-mode .gm-name { display: block; font-size: 13px; font-weight: 600; opacity: .8; }
+  .w-game-mode .gm-state { font-size: 15px; }
+}
+@container (max-height: 180px) { .w-ping-monitor .pm-figs { display: none; } }

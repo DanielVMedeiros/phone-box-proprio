@@ -37,19 +37,19 @@ test('game mode switches only with the widget permission, and says what it close
   const errors = watch(page);
   await open(page, [{ id: 'gm', type: 'game-mode', x: 0, y: 0, w: 4, h: 3, options: {} }]);
   const btn = page.locator('.w-game-mode .gm-btn');
-  await expect(btn).toHaveText('OFF');
+  await expect(btn.locator('.gm-state')).toHaveText('OFF');
   await expect(page.locator('.w-game-mode .gm-detail')).toHaveText('Switching from the phone is off in this widget');
   await btn.click();
   await expect(toast(page, 'Switching from the phone is off in this widget')).toBeVisible();
 
   await open(page, [{ id: 'gm', type: 'game-mode', x: 0, y: 0, w: 4, h: 3, options: { allowControl: true } }]);
-  await expect(btn).toHaveText('OFF');
+  await expect(btn.locator('.gm-state')).toHaveText('OFF');
   await btn.click();
-  await expect(btn).toHaveText('ON');
+  await expect(btn.locator('.gm-state')).toHaveText('ON');
   await expect(page.locator('.w-game-mode')).toHaveClass(/gm-on/);
   await expect(page.locator('.w-game-mode .gm-detail')).toContainText('Closed: Docker Desktop, ollama · High performance');
   await btn.click();
-  await expect(btn).toHaveText('OFF');
+  await expect(btn.locator('.gm-state')).toHaveText('OFF');
   expect(errors).toEqual([]);
 });
 
@@ -81,5 +81,5 @@ test('the gaming widgets speak the panel language', async ({ page }) => {
     { ...config([{ id: 'gm', type: 'game-mode', x: 0, y: 0, w: 4, h: 3, options: {} }]), display: { language: 'pt-BR' } });
   await page.reload();
   await expect(page.locator('.w-game-mode .w-title')).toHaveText('Modo jogo');
-  await expect(page.locator('.w-game-mode .gm-btn')).toHaveText('DESLIGADO');
+  await expect(page.locator('.w-game-mode .gm-state')).toHaveText('DESLIGADO');
 });

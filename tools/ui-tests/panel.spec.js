@@ -495,6 +495,68 @@ test('General splits into Integrations and Phone & display, and #general still s
   await expect(visible('s.kiosk.title')).toBeVisible();
 });
 
+test('Integrations lists the cards closed, a title opens one and the search opens the matches', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/settings/#integrations');
+  const weather = page.locator('#general > .card:has(> h3[data-i18n="s.weather.title"])');
+  await expect(weather.locator('#citySearch')).toBeHidden();
+  await weather.locator('> h3').click();
+  await expect(weather.locator('> h3')).toHaveAttribute('aria-expanded', 'true');
+  await expect(weather.locator('#citySearch')).toBeVisible();
+  await weather.locator('> h3').press('Enter');
+  await expect(weather.locator('#citySearch')).toBeHidden();
+  await page.locator('#integrationSearch').fill('open-meteo');
+  await expect(weather.locator('#citySearch')).toBeVisible();
+  await page.goto('/settings/#general'); // the full list keeps every card open
+  await expect(page.locator('#citySearch')).toBeVisible();
+});
+
+test('each integration says whether it is set up, and the badge follows the form', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/settings/#integrations');
+  const card = (key) => page.locator(`#general > .card:has(> h3[data-i18n="${key}"])`);
+  const badge = (key) => card(key).locator('> .int-status');
+  await expect(badge('s.weather.title')).toHaveText('Set up'); // the demo has a city
+  const steam = card('s.steam.title');
+  await steam.locator('> h3').click();
+  const fields = steam.locator('input:is([type=text], [type=password])');
+  for (const f of await fields.all()) await f.fill('');
+  await expect(badge('s.steam.title')).toHaveText('Not set up');
+  await fields.first().fill('ABC123');
+  await expect(badge('s.steam.title')).toHaveText('Set up');
+});
+
+test('Phone & display keeps a live panel preview beside the settings', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings/#phone');
+  await expect(page.locator('#phonePreview')).toBeVisible();
+  await expect(page.locator('#phonePreviewBox iframe')).toHaveAttribute('src', /panel\/\?preview=1/);
+  await expect(page.locator('#phonePreviewPage option')).not.toHaveCount(0);
+  await page.goto('/settings/#integrations');
+  await expect(page.locator('#phonePreview')).toBeHidden();
+});
+
+test('a Keys shortcut records the pressed combination in the agent key names', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings/#shortcuts');
+  await page.locator('#deck .key:not(.add)').first().click();
+  const kind = page.locator('#editor .field', { has: page.locator('label', { hasText: 'What it does' }) }).locator('select');
+  await kind.selectOption('keys');
+  const field = page.locator('#editor .field', { has: page.locator('label', { hasText: /^Keys$/ }) });
+  await field.locator('.key-record').click();
+  await expect(field.locator('.key-record')).toHaveClass(/on/);
+  await page.keyboard.press('Control+Shift+KeyM');
+  await expect(field.locator('input')).toHaveValue('ctrl+shift+m');
+  await expect(page.locator('#save')).toBeEnabled();
+  await field.locator('.key-record').click();
+  await page.keyboard.press('F5');
+  await expect(field.locator('input')).toHaveValue('f5');
+  await field.locator('.key-record').click();
+  await page.keyboard.press('Escape'); // Esc alone cancels and keeps the value
+  await expect(field.locator('input')).toHaveValue('f5');
+  await expect(field.locator('.key-record')).not.toHaveClass(/on/);
+});
+
 test('the widget catalog opens as a dialog, filters by category and adds the picked widget', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings/#pages');

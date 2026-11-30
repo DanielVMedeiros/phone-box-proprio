@@ -100,19 +100,9 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
         CleanupOldFiles();
         if (RunningInBundle) CleanupBundleLeftovers(BundleDir(AppContext.BaseDirectory)!);
         if (RunningInstalled) RemoveFrameworkDependentLeftovers(InstallDir, SingleFile);
-        await Task.Delay(TimeSpan.FromSeconds(20), ct);
-        var nextCheck = DateTime.MinValue;
-        while (!ct.IsCancellationRequested)
-        {
-            if (DateTime.UtcNow >= nextCheck)
-            {
-                await CheckAsync(ct);
-                // a failed check (GitHub answering 504 now and then) is retried soon instead of in 6 hours
-                nextCheck = DateTime.UtcNow + (_error?.StartsWith("Update check failed") == true ? TimeSpan.FromMinutes(15) : TimeSpan.FromHours(6));
-            }
-            if (cfg.Get().Updates.Auto) await ApplyAsync(ct, automatic: true);
-            await Task.Delay(TimeSpan.FromMinutes(1), ct);
-        }
+        // This fork does not look for releases: the only ones on GitHub are the original project's, and installing
+        // one would replace this version. The clean-ups above still run (files left by an earlier version's update).
+        await Task.CompletedTask;
     }
 
     public async Task CheckAsync(CancellationToken ct = default)

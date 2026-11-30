@@ -374,7 +374,7 @@ public sealed class UpdateConfig
     /// (docs/FORK.md): the releases are the original project's, and installing one would replace this fork's changes.
     /// </summary>
     public bool Auto { get; set; }
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    public string Repo { get; set; } = "DanielVMedeiros/phone-box-proprio";
 }
 
 public sealed class ClaudeConfig
@@ -968,7 +968,8 @@ public sealed partial class ConfigStore(string path)
         c.Bridge ??= new(); // a hand-edited "bridge": null must not break /api/config or the clipboard poll
         c.OpenCode.TimeoutSec = Math.Clamp(c.OpenCode.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        // this fork never reads releases from the original project, whatever an older settings file says
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo) || c.Updates.Repo == "ersinkoc/phonebox") c.Updates.Repo = "DanielVMedeiros/phone-box-proprio";
         // this fork never installs a release by itself, even with "auto": true left in an older settings file
         c.Updates.Auto = false;
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
