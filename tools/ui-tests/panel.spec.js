@@ -477,13 +477,44 @@ test('General splits into Integrations and Phone & display, and #general still s
   const visible = (key) => page.locator(`#general > .card:has(> h3[data-i18n="${key}"])`);
   await expect(visible('s.steam.title')).toBeVisible();
   await expect(visible('s.kiosk.title')).toBeHidden();
+  await page.locator('#integrationSearch').fill('steam');
+  await expect(visible('s.steam.title')).toBeVisible();
+  await expect(visible('s.weather.title')).toBeHidden();
+  await page.locator('#integrationSearch').fill('zzz nothing');
+  await expect(page.locator('#integrationNone')).toBeVisible();
+  await page.locator('#integrationSearch').fill('');
   await page.locator('#nav a[href="#phone"]').click();
+  await expect(page.locator('#appearanceSettings')).toBeVisible(); // Screen is the first tab shown
+  await expect(visible('s.kiosk.title')).toBeHidden();
+  await page.locator('#phoneTabs [data-sub="power"]').click();
   await expect(visible('s.kiosk.title')).toBeVisible();
+  await expect(page.locator('#appearanceSettings')).toBeHidden();
   await expect(visible('s.steam.title')).toBeHidden();
-  await expect(page.locator('#appearanceSettings')).toBeVisible();
   await page.goto('/settings/#general');
   await expect(visible('s.steam.title')).toBeVisible();
   await expect(visible('s.kiosk.title')).toBeVisible();
+});
+
+test('the widget catalog opens as a dialog, filters by category and adds the picked widget', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/settings/#pages');
+  await page.locator('#pageTabs .ptab').first().click();
+  const before = await page.locator('#canvas .wb').count();
+  await expect(page.locator('#inspectorCol #inspector')).toBeVisible(); // the options sit beside the phone
+  await page.locator('#addWidgetBtn').click();
+  await expect(page.locator('#catalogModal')).toBeVisible();
+  await page.locator('#palCats button', { hasText: 'Time' }).click();
+  await expect(page.locator('#palette .pal-cat')).toHaveText(['Time']);
+  await page.locator('#palSearch').fill('zzz no such widget');
+  await expect(page.locator('#palette')).toContainText('No widget matches.');
+  await page.locator('#palSearch').fill('');
+  await page.locator('#palCats button').first().click();
+  await page.locator('#palSearch').fill('Countdown');
+  await page.locator('#palette .pal', { hasText: 'Countdown' }).first().click();
+  await expect(page.locator('#catalogModal')).toBeHidden();
+  const after = await page.locator('#canvas .wb').count();
+  if (after === before) await expect(page.locator('.toast')).toContainText(/space/i); // a full page says so instead
+  else expect(after).toBe(before + 1);
 });
 
 test('the theme button cycles system, light and dark and is remembered', async ({ page }) => {

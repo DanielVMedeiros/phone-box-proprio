@@ -359,7 +359,7 @@ test('Apply JSON fills defaults for a partial config instead of breaking the edi
   await page.locator('a[href="#pages"]').click();
   await expect(page.locator('#pageTabs button', { hasText: 'New page' })).toBeVisible();
   // and the form keeps answering: the night screen slider read its (defaulted) section without throwing
-  await page.locator('a[href="#phone"]').click(); // night screen and clock seconds live under Phone & display
+  await page.evaluate(() => { location.hash = 'general'; }); // #general shows the night screen and the clock options together
   await expect(page.locator('#nbv')).toHaveText('2%'); // the agent's NightConfig default, not NaN%
   await expect(page.locator('input[data-bind="display.showSeconds"]')).toBeChecked(); // DisplayConfig.ShowSeconds
 });

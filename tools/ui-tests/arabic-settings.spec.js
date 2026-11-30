@@ -20,6 +20,7 @@ async function openSettings(page, section, language = 'ar') {
 test('widget catalog keeps fixed icon spacing in Arabic and preserves the English layout', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 740 });
   await openSettings(page, 'pages');
+  await page.locator('#addWidgetBtn').click(); // the catalog is a dialog over the editor
   const rows = page.locator('#palette .pal');
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('#palSearch')).toHaveCSS('text-align', 'right');
@@ -31,10 +32,13 @@ test('widget catalog keeps fixed icon spacing in Arabic and preserves the Englis
     expect(icon.x).toBeGreaterThan(text.x);
     await expect(row.locator('small')).toHaveCSS('text-align', 'right');
   }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#catalogModal')).toBeHidden();
   await page.locator('#stageSeg [data-v="live"]').click();
   await expect(page.locator('#stageHint')).toContainText('معاينة فعلية للوحة');
   await page.locator('#langSel').selectOption('en');
   await expect(page.locator('#stageHint')).toContainText('The real panel');
+  await page.locator('#addWidgetBtn').click();
   const row = rows.first();
   expect((await row.locator('.pal-ico').boundingBox()).x).toBeLessThan((await row.locator('small').boundingBox()).x);
 });

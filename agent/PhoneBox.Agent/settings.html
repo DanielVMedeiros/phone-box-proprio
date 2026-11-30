@@ -580,11 +580,59 @@ h2 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
 #general[data-view] > .lead { display: none; }
 #general[data-view="integrations"] > .card:not([data-group="integrations"]),
 #general[data-view="phone"] > .card:not([data-group="phone"]) { display: none !important; }
-#general > .view-lead { display: none; }
+#general > .view-lead, #general > .view-tools { display: none; }
+#general[data-view="integrations"] > .view-tools.for-integrations, #general[data-view="phone"] > .view-tools.for-phone { display: flex; }
+#general > .card.sub-off, #general > .card.search-off { display: none !important; }
+.view-tools { margin: 0 0 16px; gap: 10px; align-items: center; flex-wrap: wrap; }
+.view-tools input[type=search] { width: min(360px, 100%); }
+.view-tools .hint { margin: 0; color: var(--muted); }
+.sub-tabs { gap: 2px; border-bottom: 1px solid var(--line); }
+.sub-tabs button { height: 40px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font-weight: 500; cursor: pointer; }
+.sub-tabs button:hover { color: var(--text); }
+.sub-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
 #general[data-view="integrations"] > .view-lead.for-integrations, #general[data-view="phone"] > .view-lead.for-phone { display: block; }
 input[type=range] { accent-color: var(--accent); }
 .deck { max-width: 880px; } /* keys keep a phone-like size on a wide window */
-section { scroll-margin-top: 76px; } /* a #hash jump keeps the section title clear of the sticky header */
+section { scroll-margin-top: 76px; }
+
+/* page editor: pages | phone | widget options, the options beside the phone instead of below it */
+.pages-layout { grid-template-columns: 190px minmax(0, 1fr) 340px; }
+#inspectorCol { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; }
+#inspectorCol:empty { display: none; }
+#inspectorCol .card { margin: 0; }
+.add-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 16px 0 6px; }
+.add-row .hint { margin: 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 1360px) { .pages-layout { grid-template-columns: 190px minmax(0, 1fr); } #inspectorCol { grid-column: 2; position: static; max-height: none; } }
+@media (max-width: 1100px) { .pages-layout { grid-template-columns: 1fr; } #inspectorCol { grid-column: auto; } }
+
+/* the widget catalog dialog */
+.catalog-box { width: min(1120px, 100%); height: min(780px, 92vh); display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.catalog-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.catalog-head h3 { margin: 0 auto 0 0; font-size: 17px; font-weight: 600; }
+#palSearch { width: min(320px, 100%); }
+.pal-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.pal-cats button { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2); cursor: pointer; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.pal-cats button:hover { border-color: var(--muted); }
+.pal-cats button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pal-cats b { font: 500 11px "JetBrains Mono", "Cascadia Mono", Consolas, monospace; opacity: .65; }
+#catalogModal .palette { flex: 1; max-height: none; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; align-content: start; padding: 2px; }
+#catalogModal .pal-cat { grid-column: 1 / -1; margin: 12px 0 2px 2px; }
+#catalogModal .pal-cat:first-child { margin-top: 0; }
+#catalogModal .pal { align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-height: 96px; }
+#catalogModal .pal:hover { border-color: var(--muted); background: var(--panel); }
+#catalogModal .pal small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.pal-size { display: block; font: normal 11px "JetBrains Mono", "Cascadia Mono", Consolas, monospace; color: var(--muted); margin-top: 6px; }
+.modal.dragging { opacity: 0; pointer-events: none; }
+
+/* shortcuts: the keys on the left, the key being edited beside them */
+#shortcuts.on { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 24px; align-items: start; }
+#shortcuts > h2, #shortcuts > .lead { grid-column: 1 / -1; }
+#shortcuts > .deck { max-width: none; }
+#shortcuts > .editor { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; margin: 0; }
+#shortcuts > .editor .grid2 { grid-template-columns: minmax(0, 1fr); }
+#shortcuts > .editor :is(input[type=text], input[type=number], select, textarea) { max-width: 100%; }
+#shortcuts > .editor { overflow-x: hidden; }
+@media (max-width: 1200px) { #shortcuts.on { display: block; } #shortcuts > .editor { position: static; max-height: none; } } /* a #hash jump keeps the section title clear of the sticky header */
 
 @media (max-width: 800px) {
   .layout { grid-template-columns: 1fr; }
@@ -658,6 +706,7 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
           </p>
           <div id="peRest"></div>
         </div>
+        <aside id="inspectorCol"></aside>
       </div>
     </section>
 
@@ -688,6 +737,16 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
       <h2 id="generalTitle" data-i18n="s.nav.general">General</h2>
       <p class="lead view-lead for-integrations" data-i18n="s.integrations.lead">Services and programs the widgets use. Everything stays on this computer.</p>
       <p class="lead view-lead for-phone" data-i18n="s.phoneDisplay.lead">How the panel looks and behaves on the phone, and how the phone connects.</p>
+      <div class="view-tools for-phone sub-tabs" id="phoneTabs" role="tablist">
+        <button type="button" role="tab" data-sub="devices" data-i18n="s.phoneTabs.devices">Devices</button>
+        <button type="button" role="tab" data-sub="screen" data-i18n="s.phoneTabs.screen">Screen</button>
+        <button type="button" role="tab" data-sub="night" data-i18n="s.phoneTabs.night">Night &amp; OLED</button>
+        <button type="button" role="tab" data-sub="power" data-i18n="s.phoneTabs.power">Power &amp; kiosk</button>
+      </div>
+      <div class="view-tools for-integrations">
+        <input type="search" id="integrationSearch" data-i18n-placeholder="s.integrations.search" placeholder="Search integrations…" aria-label="Search integrations…" autocomplete="off">
+        <p class="hint" id="integrationNone" data-i18n="s.integrations.none" hidden>Nothing matches.</p>
+      </div>
       <div class="card" id="appearanceSettings"></div>
       <div class="card" id="controlSettings"></div>
       <p class="lead" data-i18n="s.general.lead">Weather, night mode, display behaviour and the phone connection.</p>
@@ -1177,6 +1236,13 @@ try { const t = localStorage.getItem('pb.uiTheme'); if (t === 'light' || t === '
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="modal" id="catalogModal" hidden><div class="modal-box catalog-box" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+  <div class="catalog-head"><h3 id="catalogTitle" data-i18n="s.js.addWidget">Add a widget</h3>
+    <input type="search" id="palSearch" autocomplete="off">
+    <button class="icon-btn" id="catalogClose" type="button" data-i18n-title="s.cancel" title="Cancel" aria-label="Cancel"></button></div>
+  <div class="pal-cats" id="palCats" role="group"></div>
+  <div class="palette" id="palette"></div>
+</div></div>
 <div class="modal" id="modal" hidden><div class="modal-box"><div id="modalBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="modalClose" data-i18n="s.cancel">Cancel</button></div></div></div>
 
 <!-- English is the fallback for every missing key; i18n.js loads only the active language -->
@@ -1662,7 +1728,7 @@ function renderPageEditor() {
   fillHomeSelect();
   const p = curPage();
   $('stage').hidden = !p;
-  if (!p) { $('peHead').replaceChildren(h('p', { class: 'lead' }, t('s.js.noPages'))); $('peRest').replaceChildren(); return; }
+  if (!p) { $('peHead').replaceChildren(h('p', { class: 'lead' }, t('s.js.noPages'))); $('peRest').replaceChildren(); $('inspectorCol').replaceChildren(); return; }
   p.widgets ??= [];
   const move = (d) => { const j = selPage + d; [cfg.pages[selPage], cfg.pages[j]] = [cfg.pages[j], cfg.pages[selPage]]; selPage = j; renderPages(); changed(); };
   $('peHead').replaceChildren(
@@ -1696,12 +1762,10 @@ function renderPageEditor() {
         } }, t('s.js.deletePage')))));
   $('peHead').append(appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')));
   $('peRest').replaceChildren(
-    h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
-    h('div', { class: 'ed-cols' },
-      h('div', { class: 'card', id: 'inspector' }),
-      h('div', { class: 'card' }, h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, t('s.js.addWidget')),
-        h('input', { type: 'search', id: 'palSearch', placeholder: t('s.js.searchWidgets', { n: catalog.widgets.length }), value: palQuery, style: { width: '210px' },
-          oninput: (e) => { palQuery = e.target.value; renderPalette(); } })), h('div', { class: 'palette', id: 'palette' }))));
+    h('div', { class: 'add-row' },
+      h('button', { class: 'btn primary', id: 'addWidgetBtn', type: 'button', onclick: openCatalog }, icon('plus', 'm'), t('s.js.addWidget')),
+      h('span', { class: 'hint layout-hint' }, t('s.js.layoutHint'))));
+  $('inspectorCol').replaceChildren(h('div', { class: 'card', id: 'inspector' }));
   renderCanvas();
   renderPalette();
   renderInspector();
@@ -1900,10 +1964,32 @@ function startDrag(e, w, i, mode) {
 }
 
 let palQuery = '';
+// The widget catalog is a dialog over the editor. Dragging a widget out of it hides the dialog (still in the page, so
+// the drag goes on) and the drop lands on the phone; a click adds the widget to the first free spot.
+let palCat = '';
+function openCatalog() {
+  $('catalogModal').hidden = false;
+  renderPalette();
+  $('palSearch').focus();
+}
+function closeCatalog() {
+  $('catalogModal').hidden = true;
+  $('catalogModal').classList.remove('dragging');
+  $('addWidgetBtn')?.focus();
+}
 function renderPalette() {
+  if (!$('palette')) return;
   const q = palQuery.trim().toLowerCase();
-  const list = catalog.widgets.filter((d) => !q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q));
+  const found = catalog.widgets.filter((d) => !q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q));
+  const cats = [...new Set(catalog.widgets.map((d) => d.category || 'Other'))];
+  if (palCat && !cats.includes(palCat)) palCat = '';
+  const list = found.filter((d) => !palCat || (d.category || 'Other') === palCat);
   const groups = [...new Set(list.map((d) => d.category || 'Other'))];
+  $('palSearch').placeholder = t('s.js.searchWidgets', { n: catalog.widgets.length });
+  $('palSearch').value = palQuery;
+  $('palCats').replaceChildren(...[['', t('s.js.allWidgets'), found.length], ...cats.map((c) => [c, c, found.filter((d) => (d.category || 'Other') === c).length])]
+    .map(([id, label, n]) => h('button', { type: 'button', class: palCat === id ? 'on' : '', 'aria-pressed': String(palCat === id),
+      onclick: () => { palCat = id; renderPalette(); } }, label, h('b', {}, String(n)))));
   $('palette').replaceChildren(...(list.length ? groups.flatMap((g) => [h('div', { class: 'pal-cat' }, g),
     ...list.filter((d) => (d.category || 'Other') === g).map((d) => h('button', {
       class: 'pal',
@@ -1913,10 +1999,12 @@ function renderPalette() {
         e.dataTransfer.setData('application/phonebox-widget-type', d.type);
         e.dataTransfer.setData('text/plain', d.type);
         e.dataTransfer.effectAllowed = 'copy';
+        requestAnimationFrame(() => $('catalogModal').classList.add('dragging'));
       },
-      onclick: () => addWidget(d)
+      ondragend: () => closeCatalog(),
+      onclick: () => { addWidget(d); closeCatalog(); }
     },
-      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc))))]) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
+      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc), h('i', { class: 'pal-size' }, `${d.w} × ${d.h}`))))]) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
 }
 
 function addWidget(d) {
@@ -4013,6 +4101,7 @@ function applyLanguageUi(langPref) {
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
   showUiTheme();
+  $('integrationSearch').setAttribute('aria-label', t('s.integrations.search'));
   updateStageText();
   $('chargeRangeAnd').textContent = tc('and');
   if ($('advancedVersionLabel')) $('advancedVersionLabel').textContent = tc('Version');
@@ -4434,6 +4523,10 @@ $('wallpaperFile').onchange = (e) => {
 $('wallpaperRemove').onclick = () => sendWallpaper('DELETE');
 refreshWallpaper();
 $('modalClose').onclick = closeModal;
+$('catalogClose').append(icon('x'));
+$('catalogClose').onclick = closeCatalog;
+$('palSearch').addEventListener('input', (e) => { palQuery = e.target.value; renderPalette(); });
+$('catalogModal').addEventListener('click', (e) => { if (e.target === $('catalogModal')) closeCatalog(); });
 $('lanPair').onclick = pairOverWifi;
 $('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 const whTry = (fn, ok) => async () => { try { await fn(); toast(tc(ok)); loadPushed(); } catch (e) { toast(e.message, true); } };
@@ -4456,7 +4549,11 @@ $('applyJson').onclick = () => {
   catch (e) { $('jsonErr').textContent = e instanceof SyntaxError ? tc('Invalid settings JSON.') : e.message; }
 };
 $('save').title = (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+') + 'S';
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('modal').hidden) closeModal();
+  else if (!$('catalogModal').hidden) closeCatalog();
+});
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (!$('save').disabled) save(); } });
 window.addEventListener('beforeunload', (e) => { if (!$('save').disabled) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -4483,12 +4580,33 @@ window.addEventListener('resize', fitLeads);
 const PHONE_CARDS = new Set(['s.phoneMic.title', 's.night.title', 's.display.title', 's.oled.title', 's.pageSwitch.title', 's.kiosk.title',
   's.battery.title', 's.bridge.title', 's.conn.title', 's.phones.title', 's.wifi.title', 's.updates.title']);
 const GENERAL_VIEWS = { integrations: 's.nav.integrations', phone: 's.nav.phone' };
+// Phone & display has four tabs; a phone card not listed here goes to Devices
+const PHONE_TABS = { 's.display.title': 'screen', 's.night.title': 'night', 's.oled.title': 'night', 's.pageSwitch.title': 'night',
+  's.kiosk.title': 'power', 's.battery.title': 'power' };
+let phoneTab = 'screen';
 function groupGeneralCards() {
   document.querySelectorAll('#general > .card').forEach((card) => {
     const key = card.querySelector(':scope > h3[data-i18n]')?.dataset.i18n;
     card.dataset.group = card.id === 'appearanceSettings' || PHONE_CARDS.has(key) ? 'phone' : 'integrations';
+    if (card.dataset.group === 'phone') card.dataset.sub = card.id === 'appearanceSettings' ? 'screen' : PHONE_TABS[key] || 'devices';
   });
 }
+// the phone tab and the integration search only act inside their own view; #general shows every card
+function filterGeneralCards() {
+  const view = $('general').dataset.view;
+  const q = $('integrationSearch').value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('#general > .card').forEach((card) => {
+    card.classList.toggle('sub-off', view === 'phone' && card.dataset.sub !== phoneTab);
+    const miss = view === 'integrations' && card.dataset.group === 'integrations' && !!q && !card.textContent.toLowerCase().includes(q);
+    card.classList.toggle('search-off', miss);
+    if (card.dataset.group === 'integrations' && !miss) shown++;
+  });
+  $('integrationNone').hidden = !(view === 'integrations' && q && !shown);
+  document.querySelectorAll('#phoneTabs [data-sub]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sub === phoneTab)));
+}
+document.querySelectorAll('#phoneTabs [data-sub]').forEach((b) => b.addEventListener('click', () => { phoneTab = b.dataset.sub; filterGeneralCards(); }));
+$('integrationSearch').addEventListener('input', filterGeneralCards);
 
 // the header's theme button: follow the system, light, dark (kept in this browser only)
 const UI_THEMES = ['system', 'light', 'dark'];
@@ -4520,6 +4638,7 @@ function route() {
   const title = $('generalTitle');
   title.dataset.i18n = GENERAL_VIEWS[id] || 's.nav.general';
   title.textContent = t(title.dataset.i18n);
+  filterGeneralCards();
   if (id === 'webhooks') loadPushed();
   fitLeads();
 }
